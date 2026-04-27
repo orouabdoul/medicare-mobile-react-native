@@ -1,24 +1,22 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+// src/navigation/AppNavigator.tsx
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import React from "react";
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import AdminNavigator from "./admin/(tabs)/_layout_admin";
+import AuthNavigator from "./auth/_layout";
+import MedecinNavigator from "./medecin/(tabs)/_layout_medecin";
+import PatientNavigator from "./patient/(tabs)/_layout_patient";
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+const Stack = createNativeStackNavigator();
 
+export default function AppNavigator() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Auth" component={AuthNavigator} />
+      <Stack.Screen name="Patient" component={PatientNavigator} />
+      <Stack.Screen name="Medecin" component={MedecinNavigator} />
+      <Stack.Screen name="Admin" component={AdminNavigator} />
+    </Stack.Navigator>
   );
 }
