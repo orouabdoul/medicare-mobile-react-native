@@ -2,22 +2,21 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-    Alert,
-    Animated,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Switch,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Animated,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
-
 
 type StepItem = {
   label: string;
@@ -654,18 +653,21 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   stepperRow: {
+    width: "100%",
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 12,
   },
   stepperItemWrap: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
   },
   stepNodeWrap: {
     alignItems: "center",
-    minWidth: 66,
+    minWidth: 58,
   },
   stepNode: {
     width: 36,
@@ -686,7 +688,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.PRIMARY,
   },
   stepLabel: {
-    marginTop: 5,
+    marginTop: 4,
     fontSize: 10,
     color: COLORS.MUTED,
     fontWeight: "600",
@@ -700,6 +702,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.BORDER,
     marginHorizontal: 4,
     marginBottom: 16,
+    maxWidth: 88,
   },
   stepLineDone: {
     backgroundColor: COLORS.SECONDARY,

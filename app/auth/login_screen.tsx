@@ -2,23 +2,22 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useMemo, useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
 
-
-type Role = "patient" | "medecin" | "admin";
+type Role = "patient" | "medecin";
 
 const COLORS = {
   PRIMARY: "#1A6B8A",
@@ -43,7 +42,6 @@ export default function LoginScreen() {
 
   const destination = useMemo(() => {
     if (email.toLowerCase().includes("medecin")) return "Medecin";
-    if (email.toLowerCase().includes("admin")) return "Admin";
     return "Patient";
   }, [email]);
 
@@ -174,11 +172,7 @@ export default function LoginScreen() {
                   label="Medecin"
                   onPress={() => fillDemo("medecin")}
                 />
-                <DemoBtn
-                  icon="shield-check-outline"
-                  label="Admin"
-                  onPress={() => fillDemo("admin")}
-                />
+                {/* Admin demo removed */}
               </View>
 
               <Text style={styles.demoHint}>Mot de passe : demo</Text>

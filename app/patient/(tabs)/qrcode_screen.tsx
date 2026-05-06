@@ -3,7 +3,6 @@ import React, { useMemo, useState } from "react";
 import {
   Alert,
   Modal,
-  ScrollView,
   Share,
   StyleSheet,
   Text,
@@ -11,6 +10,7 @@ import {
   View,
 } from "react-native";
 import QRCode from "react-native-qrcode-svg";
+import { SafeScreen } from "../../../components/SafeScreen";
 
 type AccessLevel = "lecture" | "ecriture";
 type QrStatus = "actif" | "revoque" | "expire";
@@ -117,7 +117,7 @@ export default function QRCodeScreen() {
     : "";
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <SafeScreen style={styles.screen}>
       <Text style={styles.title}>Code QR d&apos;acces</Text>
       <Text style={styles.subtitle}>
         Partagez votre dossier medical en toute securite avec un professionnel
@@ -344,7 +344,7 @@ export default function QRCodeScreen() {
           </View>
         </View>
       </Modal>
-    </ScrollView>
+    </SafeScreen>
   );
 }
 

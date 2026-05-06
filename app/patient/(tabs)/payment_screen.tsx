@@ -10,6 +10,11 @@ import {
 } from "react-native";
 
 /* =========================
+   COMPONENT
+========================= */
+import { SafeScreen } from "../../../components/SafeScreen";
+
+/* =========================
    TYPES
 ========================= */
 type Payment = {
@@ -48,15 +53,11 @@ const PAYMENTS: Payment[] = [
   },
 ];
 
-const formatFCFA = (n: number) =>
-  n.toLocaleString("fr-FR") + " FCFA";
+const formatFCFA = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
 
-/* =========================
-   COMPONENT
-========================= */
 export default function Paiements() {
   const [list, setList] = useState<Payment[]>(
-    PAYMENTS.filter((p) => p.patientId === PATIENT_ID)
+    PAYMENTS.filter((p) => p.patientId === PATIENT_ID),
   );
   const [selected, setSelected] = useState<Payment | null>(null);
   const [method, setMethod] = useState<
@@ -71,7 +72,7 @@ export default function Paiements() {
 
   const total = useMemo(
     () => aPayer.reduce((s, p) => s + p.amount, 0),
-    [aPayer]
+    [aPayer],
   );
 
   const submit = () => {
@@ -88,11 +89,10 @@ export default function Paiements() {
                 status: "paye",
                 method,
                 reference:
-                  "REF-" +
-                  Math.random().toString(36).slice(2, 8).toUpperCase(),
+                  "REF-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
               }
-            : p
-        )
+            : p,
+        ),
       );
 
       setLoading(false);
@@ -107,23 +107,17 @@ export default function Paiements() {
   const renderItem = ({ item }: { item: Payment }) => (
     <View style={styles.card}>
       <Text style={styles.title}>{item.description}</Text>
-      <Text style={styles.sub}>
-        Émise le {item.date}
-      </Text>
+      <Text style={styles.sub}>Émise le {item.date}</Text>
 
       <View style={styles.row}>
-        <Text style={styles.amount}>
-          {formatFCFA(item.amount)}
-        </Text>
+        <Text style={styles.amount}>{formatFCFA(item.amount)}</Text>
 
         {item.status === "a_payer" && (
           <TouchableOpacity
             style={styles.payBtn}
             onPress={() => setSelected(item)}
           >
-            <Text style={styles.payText}>
-              Payer
-            </Text>
+            <Text style={styles.payText}>Payer</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -131,23 +125,15 @@ export default function Paiements() {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeScreen style={styles.container}>
       {/* HEADER */}
-      <Text style={styles.header}>
-        Paiements
-      </Text>
+      <Text style={styles.header}>Paiements</Text>
 
       {/* SOLDE */}
       <View style={styles.balance}>
-        <Text style={styles.balanceLabel}>
-          Solde dû total
-        </Text>
-        <Text style={styles.balanceAmount}>
-          {formatFCFA(total)}
-        </Text>
-        <Text style={styles.balanceSub}>
-          {aPayer.length} facture(s)
-        </Text>
+        <Text style={styles.balanceLabel}>Solde dû total</Text>
+        <Text style={styles.balanceAmount}>{formatFCFA(total)}</Text>
+        <Text style={styles.balanceSub}>{aPayer.length} facture(s)</Text>
       </View>
 
       {/* TABS */}
@@ -177,9 +163,7 @@ export default function Paiements() {
         <View style={styles.modal}>
           {selected && (
             <>
-              <Text style={styles.modalTitle}>
-                Paiement
-              </Text>
+              <Text style={styles.modalTitle}>Paiement</Text>
 
               <Text style={styles.amountBig}>
                 {formatFCFA(selected.amount)}
@@ -191,10 +175,7 @@ export default function Paiements() {
                   <TouchableOpacity
                     key={m}
                     onPress={() => setMethod(m as any)}
-                    style={[
-                      styles.method,
-                      method === m && styles.methodActive,
-                    ]}
+                    style={[styles.method, method === m && styles.methodActive]}
                   >
                     <Text>{m}</Text>
                   </TouchableOpacity>
@@ -205,11 +186,7 @@ export default function Paiements() {
               <TextInput
                 value={phone}
                 onChangeText={setPhone}
-                placeholder={
-                  method === "Carte"
-                    ? "Numéro carte"
-                    : "Téléphone"
-                }
+                placeholder={method === "Carte" ? "Numéro carte" : "Téléphone"}
                 style={styles.input}
               />
 
@@ -233,7 +210,7 @@ export default function Paiements() {
           )}
         </View>
       </Modal>
-    </View>
+    </SafeScreen>
   );
 }
 

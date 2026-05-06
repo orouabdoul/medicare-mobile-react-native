@@ -1,41 +1,53 @@
 import { Search, Send } from "lucide-react-native";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
-    FlatList,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeScreen } from "../../../components/SafeScreen";
 import { UserAvatar } from "../../../components/UserAvatar";
+import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 import { CONVERSATIONS, PATIENTS } from "../../../src/data/mock";
 
 const DOCTOR_ID = "d1";
 
 export default function MedecinMessagerie() {
-  const doctorConversations = CONVERSATIONS.map((conv) => ({
+  const { contentWidth, horizontalPadding } = useResponsiveLayout();
+  // Map conversations to include patientId like the web mock
+  const initialConvs = CONVERSATIONS.map((conv) => ({
     ...conv,
     patientId: "p1",
   }));
-
-  const [active, setActive] = useState(doctorConversations[0].id);
+  const [convs, setConvs] = useState(initialConvs);
+  const [active, setActive] = useState(initialConvs[0].id);
   const [text, setText] = useState("");
-  const [convs, setConvs] = useState(doctorConversations);
 
-  const current = convs.find((c) => c.id === active)!;
+  const current = convs.find((c) => c.id === active) ?? convs[0];
   const patient = PATIENTS.find((p) => p.id === current.patientId)!;
+
+  const scrollRef = useRef<any>(null);
 
   const send = () => {
     if (!text.trim()) return;
-
+    const now = new Date();
+    const timeLabel = now.toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     setConvs((cs) =>
       cs.map((c) =>
         c.id === active
           ? {
               ...c,
               lastMessage: text,
-              lastTime: "Maint.",
+              lastTime: timeLabel,
               messages: [
                 ...c.messages,
                 {
@@ -43,7 +55,7 @@ export default function MedecinMessagerie() {
                   from: DOCTOR_ID,
                   to: c.patientId,
                   content: text,
-                  time: "Maintenant",
+                  time: timeLabel,
                   read: true,
                 },
               ],
@@ -51,216 +63,288 @@ export default function MedecinMessagerie() {
           : c,
       ),
     );
-
     setText("");
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
+  };
+
+  const renderConversation = ({ item }: { item: (typeof initialConvs)[0] }) => {
+    const p = PATIENTS.find((pp) => pp.id === item.patientId)!;
+    const isActive = item.id === active;
+    return (
+      <TouchableOpacity
+        onPress={() => setActive(item.id)}
+        style={[styles.convItem, isActive && styles.convItemActive]}
+      >
+        <UserAvatar name={`${p.firstName} ${p.lastName}`} size="md" />
+        <View style={styles.convMeta}>
+          <View style={styles.convTop}>
+            <Text style={styles.convName}>
+              {p.firstName} {p.lastName}
+            </Text>
+            <Text style={styles.convTime}>{item.lastTime}</Text>
+          </View>
+          <Text style={styles.convLast} numberOfLines={1}>
+            {item.lastMessage}
+          </Text>
+        </View>
+        {item.unread > 0 && (
+          <View style={styles.unreadBadge}>
+            <Text style={styles.unreadText}>{item.unread}</Text>
+          </View>
+        )}
+      </TouchableOpacity>
+    );
   };
 
   return (
-    <View style={styles.container}>
-      {/* HEADER */}
-      <Text style={styles.title}>Messagerie</Text>
+    <SafeScreen scroll={false}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.screen}
+      >
+        <View
+          style={{
+            paddingHorizontal: horizontalPadding,
+            alignItems: "center",
+            paddingBottom: 12,
+          }}
+        >
+          <View style={{ width: contentWidth, maxWidth: 1040 }}>
+            <Text style={styles.headerTitle}>Messagerie</Text>
+            <Text style={styles.headerSubtitle}>
+              Communiquez en toute confidentialité avec vos patients.
+            </Text>
 
-      <View style={styles.layout}>
-        {/* LIST */}
-        <View style={styles.list}>
-          <View style={styles.searchBox}>
-            <Search size={16} color="#999" />
-            <TextInput placeholder="Rechercher…" style={styles.input} />
-          </View>
+            <View
+              style={[
+                styles.container,
+                contentWidth > 720
+                  ? styles.containerRow
+                  : styles.containerColumn,
+              ]}
+            >
+              <View style={styles.listPane}>
+                <View style={styles.searchRow}>
+                  <Search color="#8A9BB0" size={18} />
+                  <TextInput
+                    placeholder="Rechercher…"
+                    style={styles.searchInput}
+                  />
+                </View>
 
-          <FlatList
-            data={convs}
-            keyExtractor={(i) => i.id}
-            renderItem={({ item }) => {
-              const p = PATIENTS.find((x) => x.id === item.patientId)!;
-              const isActive = item.id === active;
+                <FlatList
+                  data={convs}
+                  renderItem={renderConversation}
+                  keyExtractor={(i) => i.id}
+                  style={styles.convList}
+                />
+              </View>
 
-              return (
-                <TouchableOpacity
-                  onPress={() => setActive(item.id)}
-                  style={[styles.conv, isActive && styles.convActive]}
-                >
-                  <UserAvatar name={`${p.firstName} ${p.lastName}`} />
-
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>
-                      {p.firstName} {p.lastName}
+              <View style={styles.chatPane}>
+                <View style={styles.chatHeader}>
+                  <UserAvatar
+                    name={`${patient.firstName} ${patient.lastName}`}
+                    size="md"
+                  />
+                  <View style={{ marginLeft: 10 }}>
+                    <Text style={styles.chatName}>
+                      {patient.firstName} {patient.lastName}
                     </Text>
-                    <Text style={styles.msg} numberOfLines={1}>
-                      {item.lastMessage}
-                    </Text>
-                  </View>
-
-                  {item.unread > 0 && (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{item.unread}</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              );
-            }}
-          />
-        </View>
-
-        {/* CHAT */}
-        <View style={styles.chat}>
-          <View style={styles.chatHeader}>
-            <UserAvatar name={`${patient.firstName} ${patient.lastName}`} />
-            <View>
-              <Text style={styles.chatName}>
-                {patient.firstName} {patient.lastName}
-              </Text>
-              <Text style={styles.chatMeta}>Patient</Text>
-            </View>
-          </View>
-
-          <FlatList
-            data={current.messages}
-            keyExtractor={(i) => i.id}
-            contentContainerStyle={{ padding: 10 }}
-            renderItem={({ item }) => {
-              const mine = item.from === DOCTOR_ID;
-
-              return (
-                <View
-                  style={[styles.msgRow, mine ? styles.right : styles.left]}
-                >
-                  <View
-                    style={[
-                      styles.bubble,
-                      mine ? styles.bubbleMine : styles.bubbleOther,
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        color: mine ? "#fff" : "#000",
-                      }}
-                    >
-                      {item.content}
+                    <Text style={styles.chatSubtitle}>
+                      Patient · {patient.bloodGroup}
                     </Text>
                   </View>
                 </View>
-              );
-            }}
-          />
 
-          {/* INPUT */}
-          <View style={styles.inputBar}>
-            <TextInput
-              value={text}
-              onChangeText={setText}
-              placeholder="Écrire un message…"
-              style={styles.inputMsg}
-            />
+                <ScrollView
+                  ref={scrollRef}
+                  style={styles.messages}
+                  contentContainerStyle={{ padding: 12 }}
+                >
+                  {current.messages.map((m) => {
+                    const mine = m.from === DOCTOR_ID;
+                    return (
+                      <View
+                        key={m.id}
+                        style={[
+                          styles.messageRow,
+                          mine
+                            ? styles.messageRowMine
+                            : styles.messageRowRemote,
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.bubble,
+                            mine ? styles.bubbleMine : styles.bubbleRemote,
+                          ]}
+                        >
+                          <Text
+                            style={
+                              mine
+                                ? styles.bubbleTextMine
+                                : styles.bubbleTextRemote
+                            }
+                          >
+                            {m.content}
+                          </Text>
+                          <Text
+                            style={[
+                              styles.messageTime,
+                              mine
+                                ? styles.messageTimeMine
+                                : styles.messageTimeRemote,
+                            ]}
+                          >
+                            {m.time}
+                          </Text>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </ScrollView>
 
-            <TouchableOpacity onPress={send} style={styles.sendBtn}>
-              <Send size={18} color="#fff" />
-            </TouchableOpacity>
+                <View style={styles.composerRow}>
+                  <TextInput
+                    value={text}
+                    onChangeText={setText}
+                    placeholder="Écrire un message…"
+                    style={styles.composerInput}
+                  />
+                  <TouchableOpacity
+                    onPress={send}
+                    style={styles.sendBtn}
+                    accessibilityLabel="Envoyer"
+                  >
+                    <Send color="#FFF" size={16} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
           </View>
         </View>
-      </View>
-    </View>
+      </KeyboardAvoidingView>
+    </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7F8FA", padding: 12 },
-
-  title: { fontSize: 20, fontWeight: "700", marginBottom: 10 },
-
-  layout: { flex: 1 },
-
-  list: {
-    height: 220,
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    marginBottom: 10,
-    padding: 8,
+  screen: { flex: 1, backgroundColor: "#F7F9FC" },
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#1C2B3A",
+    marginTop: 12,
   },
+  headerSubtitle: { color: "#8A9BB0", marginBottom: 12 },
+  container: { backgroundColor: "transparent", width: "100%", minHeight: 520 },
+  containerRow: { flexDirection: "row", gap: 12 },
+  containerColumn: { flexDirection: "column" },
 
-  searchBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    padding: 8,
-    backgroundColor: "#F2F2F2",
-    borderRadius: 10,
-    marginBottom: 8,
-  },
-
-  input: { flex: 1 },
-
-  conv: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    padding: 10,
-    borderRadius: 10,
-  },
-
-  convActive: { backgroundColor: "#E8F0FF" },
-
-  name: { fontWeight: "600" },
-  msg: { fontSize: 12, color: "#666" },
-
-  badge: {
-    backgroundColor: "#2E7DFF",
-    paddingHorizontal: 6,
-    borderRadius: 10,
-  },
-
-  badgeText: { color: "#fff", fontSize: 10 },
-
-  chat: {
-    flex: 1,
+  listPane: {
+    width: 320,
     backgroundColor: "#fff",
     borderRadius: 12,
     overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E8EDF2",
   },
-
-  chatHeader: {
+  searchRow: {
     flexDirection: "row",
-    gap: 10,
+    alignItems: "center",
     padding: 10,
     borderBottomWidth: 1,
-    borderColor: "#eee",
+    borderColor: "#E8EDF2",
   },
-
-  chatName: { fontWeight: "700" },
-  chatMeta: { fontSize: 12, color: "#666" },
-
-  msgRow: { marginVertical: 4 },
-
-  left: { alignItems: "flex-start" },
-  right: { alignItems: "flex-end" },
-
-  bubble: {
-    maxWidth: "75%",
-    padding: 10,
-    borderRadius: 14,
-  },
-
-  bubbleMine: { backgroundColor: "#2E7DFF" },
-  bubbleOther: { backgroundColor: "#EEE" },
-
-  inputBar: {
+  searchInput: { marginLeft: 8, flex: 1, height: 36 },
+  convList: { maxHeight: 520 },
+  convItem: {
     flexDirection: "row",
+    alignItems: "center",
+    padding: 10,
+    borderBottomWidth: 1,
+    borderColor: "#F1F5F9",
+  },
+  convItemActive: { backgroundColor: "#EAF4F7" },
+  convMeta: { flex: 1, marginLeft: 10 },
+  convTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  convName: { fontWeight: "700" },
+  convTime: { color: "#8A9BB0", fontSize: 12 },
+  convLast: { color: "#6B7280", fontSize: 12, marginTop: 4 },
+  unreadBadge: {
+    backgroundColor: "#1A6B8A",
+    minWidth: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+  },
+  unreadText: { color: "#fff", fontWeight: "700" },
+
+  chatPane: {
+    flex: 1,
+    marginLeft: 12,
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E8EDF2",
+    minHeight: 520,
+  },
+  chatHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+    borderBottomWidth: 1,
+    borderColor: "#E8EDF2",
+  },
+  chatName: { fontWeight: "700" },
+  chatSubtitle: { color: "#8A9BB0", fontSize: 12 },
+
+  messages: { flex: 1, marginBottom: 8, paddingBottom: 12 },
+  messageRow: { marginBottom: 8 },
+  messageRowMine: { alignItems: "flex-end", paddingHorizontal: 12 },
+  messageRowRemote: { alignItems: "flex-start", paddingHorizontal: 12 },
+  bubble: { maxWidth: "85%", borderRadius: 14, padding: 10 },
+  bubbleMine: { backgroundColor: "#1A6B8A" },
+  bubbleRemote: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E8EDF2",
+  },
+  bubbleTextMine: { color: "#FFFFFF" },
+  bubbleTextRemote: { color: "#1C2B3A" },
+  messageTime: { marginTop: 6, fontSize: 10 },
+  messageTimeMine: { color: "rgba(255,255,255,0.8)", textAlign: "right" },
+  messageTimeRemote: { color: "#8A9BB0" },
+
+  composerRow: {
+    flexDirection: "row",
+    alignItems: "center",
     padding: 10,
     borderTopWidth: 1,
-    borderColor: "#eee",
-    gap: 8,
+    borderColor: "#E8EDF2",
+    backgroundColor: "#FFFFFF",
   },
-
-  inputMsg: {
+  composerInput: {
     flex: 1,
-    backgroundColor: "#F2F2F2",
-    borderRadius: 20,
+    height: 40,
     paddingHorizontal: 12,
-  },
-
-  sendBtn: {
-    backgroundColor: "#2E7DFF",
-    padding: 10,
+    backgroundColor: "#F3F6F9",
     borderRadius: 20,
+  },
+  sendBtn: {
+    marginLeft: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#1A6B8A",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

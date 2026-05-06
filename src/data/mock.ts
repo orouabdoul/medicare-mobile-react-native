@@ -1,7 +1,7 @@
 // Données mockées MediCare BJ — patients, médecins, RDV, prescriptions, etc.
 // Tout est local et statique, aucun appel réseau.
 
-export type Role = "patient" | "medecin" | "admin";
+export type Role = "patient" | "medecin";
 
 export interface UserAccount {
   id: string;
@@ -150,13 +150,6 @@ export const ACCOUNTS: UserAccount[] = [
     password: "demo",
     role: "medecin",
     fullName: "Dr. Kossi Adoukonou",
-  },
-  {
-    id: "u-adm",
-    email: "admin@demo",
-    password: "demo",
-    role: "admin",
-    fullName: "Fatou Bio",
   },
 ];
 

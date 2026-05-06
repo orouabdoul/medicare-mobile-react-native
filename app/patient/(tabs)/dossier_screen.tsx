@@ -11,6 +11,8 @@ import {
   View,
 } from "react-native";
 
+import { SafeScreen } from "../../../components/SafeScreen";
+
 type Sex = "F" | "M";
 
 type Patient = {
@@ -266,7 +268,7 @@ export default function MonDossierScreen() {
 
   return (
     <>
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <SafeScreen style={styles.screen}>
         <Text style={styles.pageTitle}>Mon dossier medical</Text>
         <Text style={styles.pageSubtitle}>
           Toutes vos informations de sante en un seul endroit.
@@ -580,7 +582,7 @@ export default function MonDossierScreen() {
             </View>
           </View>
         )}
-      </ScrollView>
+      </SafeScreen>
 
       <Modal
         visible={!!consultModal}

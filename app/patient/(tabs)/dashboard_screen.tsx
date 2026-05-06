@@ -1,14 +1,8 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useMemo } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeScreen } from "../../../components/SafeScreen";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 
 const PATIENT_FIRSTNAME = "Jean";
@@ -183,7 +177,7 @@ const formatTime = (iso: string) =>
 
 export default function PatientDashboardScreen() {
   const navigation = useNavigation<any>();
-  const { contentWidth, horizontalPadding } = useResponsiveLayout();
+  const { contentWidth } = useResponsiveLayout();
 
   const upcoming = useMemo(
     () =>
@@ -316,15 +310,7 @@ export default function PatientDashboardScreen() {
     .slice(0, 5);
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={{
-        paddingHorizontal: horizontalPadding,
-        paddingBottom: 26,
-        alignItems: "center",
-      }}
-      showsVerticalScrollIndicator={false}
-    >
+    <SafeScreen style={styles.screen}>
       <View style={{ width: contentWidth, maxWidth: 1040 }}>
         <View style={styles.hero}>
           <Text style={styles.heroDate}>{today}</Text>
@@ -490,7 +476,7 @@ export default function PatientDashboardScreen() {
           </View>
         </View>
       </View>
-    </ScrollView>
+    </SafeScreen>
   );
 }
 

@@ -12,6 +12,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { SafeScreen } from "../../../components/SafeScreen";
 
 type Message = {
   id: string;
@@ -216,7 +217,7 @@ export default function MessagesScreen() {
       style={styles.screen}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView contentContainerStyle={styles.page}>
+      <SafeScreen style={styles.screen}>
         <View style={styles.headerCard}>
           <View style={styles.headerTopRow}>
             <View style={styles.headerIcon}>
@@ -429,7 +430,7 @@ export default function MessagesScreen() {
             )}
           </View>
         </View>
-      </ScrollView>
+      </SafeScreen>
     </KeyboardAvoidingView>
   );
 }
@@ -457,6 +458,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   headerCard: {
+    width: "100%",
+    maxWidth: 1040,
     backgroundColor: COLORS.card,
     borderRadius: 18,
     borderWidth: 1,
@@ -506,6 +509,8 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   panel: {
+    width: "100%",
+    maxWidth: 1040,
     gap: 12,
   },
   panelWide: {

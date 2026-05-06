@@ -7,13 +7,14 @@ import React, { useMemo, useState } from "react";
 import {
   Modal,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
 
 import DashboardScreen from "./dashboard_screen";
 import DossierScreen from "./dossier_screen";
@@ -202,6 +203,7 @@ function MobileDrawer({
   open: boolean;
   onClose: () => void;
 }) {
+  const navigation = useNavigation();
   return (
     <Modal
       visible={open}
@@ -235,7 +237,18 @@ function MobileDrawer({
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {NAV_ITEMS.map((item) => (
-              <View key={item.key} style={styles.drawerItem}>
+              <TouchableOpacity
+                key={item.key}
+                style={styles.drawerItem}
+                onPress={() => {
+                  if (!item.disabled) {
+                    (navigation as any).navigate(
+                      item.key === "Home" ? "Home" : item.key,
+                    );
+                  }
+                  onClose();
+                }}
+              >
                 <View style={styles.drawerItemLeft}>
                   <MaterialCommunityIcons
                     name={item.icon}
@@ -259,7 +272,7 @@ function MobileDrawer({
                 )}
 
                 {item.disabled && <Text style={styles.soonTag}>Bientot</Text>}
-              </View>
+              </TouchableOpacity>
             ))}
           </ScrollView>
 

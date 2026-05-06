@@ -7,13 +7,14 @@ import React, { useMemo, useState } from "react";
 import {
   Modal,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import MedecinDashboard from "./dashboard_screen";
 import MesPatients from "./my_patients_screen";
 import MonAgenda from "./my_agenda_screen";
@@ -23,8 +24,6 @@ import NouvellePrescription from "./new_prescription_screen";
 import JournalActivite from "./journal_activite_screen";
 import MedecinProfil from "./profil_screen";
 import RecherchePatient from "./patient_search_screen";
-
- 
 
 const Tab = createBottomTabNavigator();
 
@@ -261,6 +260,7 @@ function MobileDrawer({
   open: boolean;
   onClose: () => void;
 }) {
+  const navigation = useNavigation();
   return (
     <Modal
       visible={open}
@@ -301,7 +301,17 @@ function MobileDrawer({
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {NAV_ITEMS.map((item) => (
-              <View key={item.key} style={styles.drawerItem}>
+              <TouchableOpacity
+                key={item.key}
+                style={styles.drawerItem}
+                onPress={() => {
+                  if (item.tab) {
+                    // navigate to tab and close drawer
+                    (navigation as any).navigate(item.tab);
+                  }
+                  onClose();
+                }}
+              >
                 <View style={styles.drawerItemLeft}>
                   <MaterialCommunityIcons
                     name={item.icon}
@@ -310,7 +320,7 @@ function MobileDrawer({
                   />
                   <Text style={styles.drawerLabel}>{item.label}</Text>
                 </View>
-              </View>
+              </TouchableOpacity>
             ))}
           </ScrollView>
 

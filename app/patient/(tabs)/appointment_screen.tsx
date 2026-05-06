@@ -1,16 +1,18 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import React, { useMemo, useState } from "react";
 import {
-    Alert,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-    useWindowDimensions,
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
 } from "react-native";
+
+import { SafeScreen } from "../../../components/SafeScreen";
 
 type AppointmentStatus = "planifie" | "termine" | "annule";
 
@@ -81,7 +83,7 @@ const DOCTORS: Doctor[] = [
     id: "d2",
     firstName: "Miriam",
     lastName: "Houngbo",
-    specialty: "Médecine générale",
+    specialty: "Mï¿½decine gï¿½nï¿½rale",
     hospital: "Clinique Sainte Claire",
     rating: 4.6,
     online: false,
@@ -111,7 +113,7 @@ const APPOINTMENTS: Appointment[] = [
     patientId: PATIENT_ID,
     doctorId: "d2",
     date: new Date(new Date().setDate(new Date().getDate() + 4)).toISOString(),
-    reason: "Contrôle général",
+    reason: "Contrï¿½le gï¿½nï¿½ral",
     status: "planifie",
   },
   {
@@ -158,7 +160,7 @@ export default function AppointmentScreen() {
     (new Date(cursor.getFullYear(), cursor.getMonth(), 1).getDay() + 6) % 7;
 
   const cells = useMemo(() => {
-    const out: Array<number | null> = [];
+    const out: (number | null)[] = [];
     for (let i = 0; i < firstDay; i += 1) out.push(null);
     for (let i = 1; i <= daysInMonth; i += 1) out.push(i);
     return out;
@@ -185,7 +187,10 @@ export default function AppointmentScreen() {
   const upcoming = useMemo(
     () =>
       [...appts]
-        .filter((item) => new Date(item.date) >= new Date() && item.status !== "annule")
+        .filter(
+          (item) =>
+            new Date(item.date) >= new Date() && item.status !== "annule",
+        )
         .sort((a, b) => +new Date(a.date) - +new Date(b.date)),
     [appts],
   );
@@ -210,7 +215,13 @@ export default function AppointmentScreen() {
     if (!chosenDoctor || !chosenDate || !chosenSlot) return;
 
     const [hours, minutes] = chosenSlot.split(":").map(Number);
-    const date = new Date(cursor.getFullYear(), cursor.getMonth(), chosenDate, hours, minutes);
+    const date = new Date(
+      cursor.getFullYear(),
+      cursor.getMonth(),
+      chosenDate,
+      hours,
+      minutes,
+    );
 
     const created: Appointment = {
       id: `apt-${Date.now()}`,
@@ -224,7 +235,10 @@ export default function AppointmentScreen() {
     setAppts((current) => [created, ...current]);
     setNewOpen(false);
     resetNewFlow();
-    Alert.alert("Rendez-vous envoyé", "Vous recevrez une confirmation sous peu.");
+    Alert.alert(
+      "Rendez-vous envoyï¿½",
+      "Vous recevrez une confirmation sous peu.",
+    );
   };
 
   const cancelRdv = (id: string) => {
@@ -233,7 +247,7 @@ export default function AppointmentScreen() {
         item.id === id ? { ...item, status: "annule" as const } : item,
       ),
     );
-    Alert.alert("Rendez-vous", "Rendez-vous annulé.");
+    Alert.alert("Rendez-vous", "Rendez-vous annulï¿½.");
   };
 
   const openReschedule = (appointment: Appointment) => {
@@ -258,7 +272,11 @@ export default function AppointmentScreen() {
     setAppts((current) =>
       current.map((item) =>
         item.id === rescheduleRdv.id
-          ? { ...item, date: updatedDate.toISOString(), status: "planifie" as const }
+          ? {
+              ...item,
+              date: updatedDate.toISOString(),
+              status: "planifie" as const,
+            }
           : item,
       ),
     );
@@ -266,19 +284,19 @@ export default function AppointmentScreen() {
     setRescheduleOpen(false);
     setRescheduleRdv(null);
     setNewSlot(null);
-    Alert.alert("Rendez-vous", `Rendez-vous reprogrammé à ${newSlot}.`);
+    Alert.alert("Rendez-vous", `Rendez-vous reprogrammï¿½ ï¿½ ${newSlot}.`);
   };
 
   const goPrevMonth = () => {
-    setCursor((current) =>
-      new Date(current.getFullYear(), current.getMonth() - 1, 1),
+    setCursor(
+      (current) => new Date(current.getFullYear(), current.getMonth() - 1, 1),
     );
     setSelectedDay(null);
   };
 
   const goNextMonth = () => {
-    setCursor((current) =>
-      new Date(current.getFullYear(), current.getMonth() + 1, 1),
+    setCursor(
+      (current) => new Date(current.getFullYear(), current.getMonth() + 1, 1),
     );
     setSelectedDay(null);
   };
@@ -286,12 +304,12 @@ export default function AppointmentScreen() {
   const selectedDoctor = chosenDoctor ? getDoctor(chosenDoctor) : null;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <SafeScreen style={styles.screen}>
       <View style={styles.titleRow}>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Rendez-vous</Text>
           <Text style={styles.subtitle}>
-            Gérez vos consultations et planifiez de nouveaux rendez-vous.
+            Gï¿½rez vos consultations et planifiez de nouveaux rendez-vous.
           </Text>
         </View>
 
@@ -305,14 +323,28 @@ export default function AppointmentScreen() {
         <View style={[styles.leftCol, isTablet && styles.leftColTablet]}>
           <View style={styles.card}>
             <View style={styles.calendarHeader}>
-              <TouchableOpacity style={styles.iconGhostBtn} onPress={goPrevMonth}>
-                <MaterialCommunityIcons name="chevron-left" size={18} color={COLORS.text} />
+              <TouchableOpacity
+                style={styles.iconGhostBtn}
+                onPress={goPrevMonth}
+              >
+                <MaterialCommunityIcons
+                  name="chevron-left"
+                  size={18}
+                  color={COLORS.text}
+                />
               </TouchableOpacity>
 
               <Text style={styles.monthTitle}>{monthLabel}</Text>
 
-              <TouchableOpacity style={styles.iconGhostBtn} onPress={goNextMonth}>
-                <MaterialCommunityIcons name="chevron-right" size={18} color={COLORS.text} />
+              <TouchableOpacity
+                style={styles.iconGhostBtn}
+                onPress={goNextMonth}
+              >
+                <MaterialCommunityIcons
+                  name="chevron-right"
+                  size={18}
+                  color={COLORS.text}
+                />
               </TouchableOpacity>
             </View>
 
@@ -327,7 +359,9 @@ export default function AppointmentScreen() {
             <View style={styles.calendarGrid}>
               {cells.map((cell, index) => {
                 if (!cell) {
-                  return <View key={`empty-${index}`} style={styles.emptyCell} />;
+                  return (
+                    <View key={`empty-${index}`} style={styles.emptyCell} />
+                  );
                 }
 
                 const date = new Date(
@@ -348,7 +382,11 @@ export default function AppointmentScreen() {
                       isToday && styles.dayCellToday,
                       isSelected && styles.dayCellSelected,
                     ]}
-                    onPress={() => setSelectedDay((current) => (current === cell ? null : cell))}
+                    onPress={() =>
+                      setSelectedDay((current) =>
+                        current === cell ? null : cell,
+                      )
+                    }
                     activeOpacity={0.85}
                   >
                     <Text
@@ -398,13 +436,19 @@ export default function AppointmentScreen() {
                     style={styles.smallOutlineBtn}
                     onPress={() => openNew(selectedDay)}
                   >
-                    <MaterialCommunityIcons name="plus" size={12} color={COLORS.primary} />
+                    <MaterialCommunityIcons
+                      name="plus"
+                      size={12}
+                      color={COLORS.primary}
+                    />
                     <Text style={styles.smallOutlineText}>RDV ce jour</Text>
                   </TouchableOpacity>
                 </View>
 
                 {dayAppts.length === 0 ? (
-                  <Text style={styles.emptyText}>Aucun rendez-vous ce jour.</Text>
+                  <Text style={styles.emptyText}>
+                    Aucun rendez-vous ce jour.
+                  </Text>
                 ) : (
                   dayAppts.map((item) => {
                     const doctor = getDoctor(item.doctorId);
@@ -418,13 +462,15 @@ export default function AppointmentScreen() {
                         </View>
 
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.dayApptDoctor}>Dr. {doctor.lastName}</Text>
+                          <Text style={styles.dayApptDoctor}>
+                            Dr. {doctor.lastName}
+                          </Text>
                           <Text style={styles.dayApptMeta}>
                             {new Date(item.date).toLocaleTimeString("fr-FR", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
-                            {" · "}
+                            {" ï¿½ "}
                             {item.reason}
                           </Text>
                         </View>
@@ -444,7 +490,7 @@ export default function AppointmentScreen() {
             <Text style={styles.sectionTitle}>Prochains rendez-vous</Text>
 
             {upcoming.length === 0 ? (
-              <Text style={styles.emptyText}>Aucun rendez-vous à venir.</Text>
+              <Text style={styles.emptyText}>Aucun rendez-vous ï¿½ venir.</Text>
             ) : (
               upcoming.map((item) => {
                 const doctor = getDoctor(item.doctorId);
@@ -462,12 +508,14 @@ export default function AppointmentScreen() {
                         <Text style={styles.upcomingDoctor}>
                           Dr. {doctor.firstName} {doctor.lastName}
                         </Text>
-                        <Text style={styles.upcomingSpecialty}>{doctor.specialty}</Text>
+                        <Text style={styles.upcomingSpecialty}>
+                          {doctor.specialty}
+                        </Text>
                         <Text style={styles.upcomingDate}>
                           {new Date(item.date).toLocaleDateString("fr-FR", {
                             dateStyle: "medium",
                           })}
-                          {" · "}
+                          {" ï¿½ "}
                           {new Date(item.date).toLocaleTimeString("fr-FR", {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -483,7 +531,9 @@ export default function AppointmentScreen() {
                         style={styles.smallOutlineBtn}
                         onPress={() => openReschedule(item)}
                       >
-                        <Text style={styles.smallOutlineText}>Reprogrammer</Text>
+                        <Text style={styles.smallOutlineText}>
+                          Reprogrammer
+                        </Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -520,20 +570,39 @@ export default function AppointmentScreen() {
                   resetNewFlow();
                 }}
               >
-                <MaterialCommunityIcons name="close" size={20} color={COLORS.text} />
+                <MaterialCommunityIcons
+                  name="close"
+                  size={20}
+                  color={COLORS.text}
+                />
               </TouchableOpacity>
             </View>
 
             <View style={styles.stepperRow}>
               {[1, 2, 3].map((value) => (
                 <View key={value} style={styles.stepItem}>
-                  <View style={[styles.stepBadge, step >= value && styles.stepBadgeActive]}>
-                    <Text style={[styles.stepText, step >= value && styles.stepTextActive]}>
+                  <View
+                    style={[
+                      styles.stepBadge,
+                      step >= value && styles.stepBadgeActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.stepText,
+                        step >= value && styles.stepTextActive,
+                      ]}
+                    >
                       {value}
                     </Text>
                   </View>
                   {value < 3 && (
-                    <View style={[styles.stepLine, step > value && styles.stepLineActive]} />
+                    <View
+                      style={[
+                        styles.stepLine,
+                        step > value && styles.stepLineActive,
+                      ]}
+                    />
                   )}
                 </View>
               ))}
@@ -566,13 +635,17 @@ export default function AppointmentScreen() {
                       </Text>
                       <Text style={styles.doctorMeta}>
                         {doctor.specialty}
-                        {" · "}
+                        {" ï¿½ "}
                         {doctor.hospital}
                       </Text>
                     </View>
 
                     <View style={styles.ratingPill}>
-                      <MaterialCommunityIcons name="star" size={12} color={COLORS.accent} />
+                      <MaterialCommunityIcons
+                        name="star"
+                        size={12}
+                        color={COLORS.accent}
+                      />
                       <Text style={styles.ratingText}>{doctor.rating}</Text>
                     </View>
                   </TouchableOpacity>
@@ -586,7 +659,12 @@ export default function AppointmentScreen() {
                 <View style={styles.calendarGridMini}>
                   {cells.map((cell, index) => {
                     if (!cell) {
-                      return <View key={`mini-empty-${index}`} style={styles.emptyCellMini} />;
+                      return (
+                        <View
+                          key={`mini-empty-${index}`}
+                          style={styles.emptyCellMini}
+                        />
+                      );
                     }
 
                     const date = new Date(
@@ -611,7 +689,12 @@ export default function AppointmentScreen() {
                           if (!isPast) setChosenDate(cell);
                         }}
                       >
-                        <Text style={[styles.miniDayText, isPicked && styles.miniDayTextSelected]}>
+                        <Text
+                          style={[
+                            styles.miniDayText,
+                            isPicked && styles.miniDayTextSelected,
+                          ]}
+                        >
                           {cell}
                         </Text>
                       </TouchableOpacity>
@@ -621,7 +704,9 @@ export default function AppointmentScreen() {
 
                 {!!chosenDate && (
                   <>
-                    <Text style={[styles.modalSectionTitle, { marginTop: 10 }]}>Créneaux</Text>
+                    <Text style={[styles.modalSectionTitle, { marginTop: 10 }]}>
+                      Crï¿½neaux
+                    </Text>
                     <View style={styles.slotsGrid}>
                       {SLOTS.map((slot) => (
                         <TouchableOpacity
@@ -647,8 +732,11 @@ export default function AppointmentScreen() {
                 )}
 
                 <View style={styles.modalActionsRow}>
-                  <TouchableOpacity style={styles.ghostBtn} onPress={() => setStep(1)}>
-                    <Text style={styles.ghostBtnText}>Précédent</Text>
+                  <TouchableOpacity
+                    style={styles.ghostBtn}
+                    onPress={() => setStep(1)}
+                  >
+                    <Text style={styles.ghostBtnText}>Prï¿½cï¿½dent</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -667,11 +755,13 @@ export default function AppointmentScreen() {
 
             {step === 3 && (
               <>
-                <Text style={styles.modalSectionTitle}>Motif de consultation</Text>
+                <Text style={styles.modalSectionTitle}>
+                  Motif de consultation
+                </Text>
                 <TextInput
                   value={reason}
                   onChangeText={setReason}
-                  placeholder="Ex. Suivi tension, douleurs, contrôle"
+                  placeholder="Ex. Suivi tension, douleurs, contrï¿½le"
                   placeholderTextColor={COLORS.muted}
                   multiline
                   style={styles.reasonInput}
@@ -679,7 +769,7 @@ export default function AppointmentScreen() {
 
                 <View style={styles.summaryBox}>
                   <Text style={styles.summaryLine}>
-                    Dr. {selectedDoctor?.lastName} · {selectedDoctor?.specialty}
+                    Dr. {selectedDoctor?.lastName} ï¿½ {selectedDoctor?.specialty}
                   </Text>
                   <Text style={styles.summaryLineMuted}>
                     {chosenDate
@@ -689,17 +779,23 @@ export default function AppointmentScreen() {
                           chosenDate,
                         ).toLocaleDateString("fr-FR", { dateStyle: "long" })
                       : ""}
-                    {" à "}
+                    {" ï¿½ "}
                     {chosenSlot}
                   </Text>
                 </View>
 
                 <View style={styles.modalActionsRow}>
-                  <TouchableOpacity style={styles.ghostBtn} onPress={() => setStep(2)}>
-                    <Text style={styles.ghostBtnText}>Précédent</Text>
+                  <TouchableOpacity
+                    style={styles.ghostBtn}
+                    onPress={() => setStep(2)}
+                  >
+                    <Text style={styles.ghostBtnText}>Prï¿½cï¿½dent</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.primaryBtn} onPress={submitNew}>
+                  <TouchableOpacity
+                    style={styles.primaryBtn}
+                    onPress={submitNew}
+                  >
                     <Text style={styles.primaryBtnText}>Confirmer</Text>
                   </TouchableOpacity>
                 </View>
@@ -724,12 +820,15 @@ export default function AppointmentScreen() {
                 <Text style={styles.rescheduleDoctor}>
                   Dr. {getDoctor(rescheduleRdv.doctorId).lastName}
                 </Text>
-                <Text style={styles.rescheduleReason}>{rescheduleRdv.reason}</Text>
+                <Text style={styles.rescheduleReason}>
+                  {rescheduleRdv.reason}
+                </Text>
                 <Text style={styles.rescheduleCurrent}>
-                  Actuel: {new Date(rescheduleRdv.date).toLocaleDateString("fr-FR", {
+                  Actuel:{" "}
+                  {new Date(rescheduleRdv.date).toLocaleDateString("fr-FR", {
                     dateStyle: "medium",
                   })}
-                  {" à "}
+                  {" ï¿½ "}
                   {new Date(rescheduleRdv.date).toLocaleTimeString("fr-FR", {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -738,15 +837,23 @@ export default function AppointmentScreen() {
               </View>
             )}
 
-            <Text style={styles.modalSectionTitle}>Nouveau créneau</Text>
+            <Text style={styles.modalSectionTitle}>Nouveau crï¿½neau</Text>
             <View style={styles.slotsGrid}>
               {SLOTS.map((slot) => (
                 <TouchableOpacity
                   key={`res-${slot}`}
-                  style={[styles.slotBtn, newSlot === slot && styles.slotBtnActive]}
+                  style={[
+                    styles.slotBtn,
+                    newSlot === slot && styles.slotBtnActive,
+                  ]}
                   onPress={() => setNewSlot(slot)}
                 >
-                  <Text style={[styles.slotText, newSlot === slot && styles.slotTextActive]}>
+                  <Text
+                    style={[
+                      styles.slotText,
+                      newSlot === slot && styles.slotTextActive,
+                    ]}
+                  >
                     {slot}
                   </Text>
                 </TouchableOpacity>
@@ -776,7 +883,7 @@ export default function AppointmentScreen() {
           </View>
         </View>
       </Modal>
-    </ScrollView>
+    </SafeScreen>
   );
 }
 
@@ -789,14 +896,16 @@ function getDoctor(id: string) {
 function StatusPill({ status }: { status: AppointmentStatus }) {
   const tone =
     status === "planifie"
-      ? { bg: COLORS.pendingSoft, text: COLORS.pendingText, label: "Planifié" }
+      ? { bg: COLORS.pendingSoft, text: COLORS.pendingText, label: "Planifiï¿½" }
       : status === "termine"
-        ? { bg: COLORS.successSoft, text: COLORS.successText, label: "Terminé" }
-        : { bg: COLORS.dangerSoft, text: COLORS.dangerText, label: "Annulé" };
+        ? { bg: COLORS.successSoft, text: COLORS.successText, label: "Terminï¿½" }
+        : { bg: COLORS.dangerSoft, text: COLORS.dangerText, label: "Annulï¿½" };
 
   return (
     <View style={[styles.statusPill, { backgroundColor: tone.bg }]}>
-      <Text style={[styles.statusText, { color: tone.text }]}>{tone.label}</Text>
+      <Text style={[styles.statusText, { color: tone.text }]}>
+        {tone.label}
+      </Text>
     </View>
   );
 }

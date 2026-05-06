@@ -2,20 +2,19 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
 import {
-    Alert,
-    Animated,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Animated,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
-
 
 type StepItem = {
   label: string;
@@ -530,14 +529,14 @@ const styles = StyleSheet.create({
   },
   stepperRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 10,
   },
   stepperItemWrap: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "center",
+    marginHorizontal: 8,
   },
   stepNodeWrap: {
     alignItems: "center",
@@ -573,8 +572,8 @@ const styles = StyleSheet.create({
   },
   stepLine: {
     height: 2,
-    flex: 1,
-    marginHorizontal: 4,
+    width: 40,
+    marginHorizontal: 6,
     backgroundColor: COLORS.BORDER,
     marginBottom: 15,
   },

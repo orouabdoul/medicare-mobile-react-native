@@ -1,28 +1,28 @@
 import { useNavigation } from "@react-navigation/native";
 import {
-    CalendarDays,
-    ChevronRight,
-    Clock3,
-    FileText,
-    Pill,
-    Users,
+  CalendarDays,
+  ChevronRight,
+  Clock3,
+  FileText,
+  Pill,
+  Users,
 } from "lucide-react-native";
 import React, { useMemo } from "react";
 import {
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 import {
-    APPOINTMENTS,
-    CONSULTATIONS,
-    DOCTORS,
-    PRESCRIPTIONS,
-    getPatient,
+  APPOINTMENTS,
+  CONSULTATIONS,
+  DOCTORS,
+  PRESCRIPTIONS,
+  getPatient,
 } from "../../../src/data/mock";
 
 const DOCTOR_ID = "d1";

@@ -10,6 +10,11 @@ import {
 } from "react-native";
 
 /* =========================
+   COMPONENT
+========================= */
+import { SafeScreen } from "../../../components/SafeScreen";
+
+/* =========================
    TYPES
 ========================= */
 type AccessGrant = {
@@ -62,12 +67,8 @@ const ACCESS_GRANTS: AccessGrant[] = [
   },
 ];
 
-const getDoctor = (id: string) =>
-  DOCTORS.find((d) => d.id === id);
+const getDoctor = (id: string) => DOCTORS.find((d) => d.id === id);
 
-/* =========================
-   COMPONENT
-========================= */
 export default function GestionAcces() {
   const [grants, setGrants] = useState<AccessGrant[]>(ACCESS_GRANTS);
   const [grantOpen, setGrantOpen] = useState(false);
@@ -80,9 +81,7 @@ export default function GestionAcces() {
   ========================= */
   const handleRevoke = (id: string) => {
     setGrants((g) =>
-      g.map((x) =>
-        x.id === id ? { ...x, status: "revoque" } : x
-      )
+      g.map((x) => (x.id === id ? { ...x, status: "revoque" } : x)),
     );
   };
 
@@ -139,9 +138,7 @@ export default function GestionAcces() {
 
         {item.status === "actif" && (
           <TouchableOpacity onPress={() => handleRevoke(item.id)}>
-            <Text style={styles.revoke}>
-              Révoquer l&#39;accès
-            </Text>
+            <Text style={styles.revoke}>Révoquer l&#39;accès</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -152,20 +149,16 @@ export default function GestionAcces() {
      UI
   ========================= */
   return (
-    <View style={styles.container}>
+    <SafeScreen style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
-        <Text style={styles.title}>
-          Gestion des accès
-        </Text>
+        <Text style={styles.title}>Gestion des accès</Text>
 
         <TouchableOpacity
           style={styles.button}
           onPress={() => setGrantOpen(true)}
         >
-          <Text style={styles.buttonText}>
-            Accorder un accès
-          </Text>
+          <Text style={styles.buttonText}>Accorder un accès</Text>
         </TouchableOpacity>
       </View>
 
@@ -179,9 +172,7 @@ export default function GestionAcces() {
       {/* MODAL */}
       <Modal visible={grantOpen} animationType="slide">
         <View style={styles.modal}>
-          <Text style={styles.modalTitle}>
-            Accorder un accès
-          </Text>
+          <Text style={styles.modalTitle}>Accorder un accès</Text>
 
           {/* DOCTORS */}
           {DOCTORS.map((d) => (
@@ -190,8 +181,7 @@ export default function GestionAcces() {
               onPress={() => setSelectedDoctor(d.id)}
               style={[
                 styles.doctorItem,
-                selectedDoctor === d.id &&
-                  styles.selectedDoctor,
+                selectedDoctor === d.id && styles.selectedDoctor,
               ]}
             >
               <Text>
@@ -223,7 +213,7 @@ export default function GestionAcces() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeScreen>
   );
 }
 
