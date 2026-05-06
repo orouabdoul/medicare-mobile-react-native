@@ -3,7 +3,7 @@ import {
   createBottomTabNavigator,
   type BottomTabBarProps,
 } from "@react-navigation/bottom-tabs";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   Modal,
   Pressable,
@@ -14,11 +14,13 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
 
+import NotificationsScreen from "../../../src/screens/patient/NotificationsScreen";
+import AppointmentScreen from "./appointment_screen";
 import DashboardScreen from "./dashboard_screen";
 import DossierScreen from "./dossier_screen";
 import PatientMessagesScreen from "./messages_screen";
+import PaiementsScreen from "./payment_screen";
 import ProfilScreen from "./profil_screen";
 import QRCodeScreen from "./qrcode_screen";
 
@@ -46,27 +48,14 @@ const NAV_ITEMS: NavItem[] = [
   { key: "Home", label: "Tableau de bord", icon: "view-dashboard-outline" },
   { key: "Dossier", label: "Mon dossier", icon: "file-document-outline" },
   { key: "QR", label: "Code QR", icon: "qrcode-scan" },
-  {
-    key: "RDV",
-    label: "Rendez-vous",
-    icon: "calendar-month-outline",
-    disabled: true,
-  },
-  {
-    key: "Paiements",
-    label: "Paiements",
-    icon: "credit-card-outline",
-    disabled: true,
-  },
+  { key: "Appointment", label: "Rendez-vous", icon: "calendar-month-outline" },
+  { key: "Paiements", label: "Paiements", icon: "credit-card-outline" },
   { key: "Messages", label: "Messagerie", icon: "message-outline" },
-  {
-    key: "Notifications",
-    label: "Notifications",
-    icon: "bell-outline",
-    disabled: true,
-  },
+  { key: "Notifications", label: "Notifications", icon: "bell-outline" },
   { key: "Profil", label: "Profil", icon: "account-outline" },
 ];
+
+const VISIBLE_TAB_ROUTES = ["Home", "Dossier", "QR", "Messages", "Profil"];
 
 const UNREAD_NOTIFICATIONS = 3;
 const UNREAD_MESSAGES = 2;
@@ -74,21 +63,28 @@ const PATIENT_NAME = "Jean Dossou";
 
 export default function PatientLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const tabNavigationRef = useRef<any>(null);
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.root}>
         <Tab.Navigator
-          screenOptions={({ route, navigation }) => ({
-            header: () => (
-              <TopBar
-                routeName={route.name}
-                onOpenMenu={() => setMobileOpen(true)}
-                onOpenMessages={() => navigation.navigate("Messages")}
-                onOpenProfile={() => navigation.navigate("Profil")}
-              />
-            ),
-          })}
+          screenOptions={({ route, navigation }) => {
+            tabNavigationRef.current = navigation;
+
+            return {
+              header: () => (
+                <TopBar
+                  routeName={route.name}
+                  onOpenMenu={() => setMobileOpen(true)}
+                  onOpenMessages={() => navigation.navigate("Messages")}
+                  onOpenNotifications={() =>
+                    navigation.navigate("Notifications")
+                  }
+                />
+              ),
+            };
+          }}
           tabBar={(props) => <MobileBottomTabs {...props} />}
         >
           <Tab.Screen
@@ -112,13 +108,32 @@ export default function PatientLayout() {
             options={{ title: "Messagerie" }}
           />
           <Tab.Screen
+            name="Appointment"
+            component={AppointmentScreen}
+            options={{ title: "Rendez-vous", tabBarButton: () => null }}
+          />
+          <Tab.Screen
+            name="Paiements"
+            component={PaiementsScreen}
+            options={{ title: "Paiements", tabBarButton: () => null }}
+          />
+          <Tab.Screen
+            name="Notifications"
+            component={NotificationsScreen}
+            options={{ title: "Notifications", tabBarButton: () => null }}
+          />
+          <Tab.Screen
             name="Profil"
             component={ProfilScreen}
             options={{ title: "Profil" }}
           />
         </Tab.Navigator>
 
-        <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
+        <MobileDrawer
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          navigationRef={tabNavigationRef}
+        />
       </View>
     </SafeAreaView>
   );
@@ -128,12 +143,12 @@ function TopBar({
   routeName,
   onOpenMenu,
   onOpenMessages,
-  onOpenProfile,
+  onOpenNotifications,
 }: {
   routeName: string;
   onOpenMenu: () => void;
   onOpenMessages: () => void;
-  onOpenProfile: () => void;
+  onOpenNotifications: () => void;
 }) {
   const label = useMemo(() => {
     if (routeName === "Home") return "Tableau de bord";
@@ -164,7 +179,7 @@ function TopBar({
         />
         <IconButton
           name="bell-outline"
-          onPress={onOpenProfile}
+          onPress={onOpenNotifications}
           badge={UNREAD_NOTIFICATIONS}
         />
         <TouchableOpacity style={styles.menuButton} onPress={onOpenMenu}>
@@ -199,11 +214,39 @@ function IconButton({
 function MobileDrawer({
   open,
   onClose,
+  navigationRef,
 }: {
   open: boolean;
   onClose: () => void;
+  navigationRef: React.RefObject<any>;
 }) {
-  const navigation = useNavigation();
+  const routeTargets: Record<string, string> = {
+    Home: "Home",
+    Dossier: "Dossier",
+    QR: "QR",
+    Appointment: "Appointment",
+    Paiements: "Paiements",
+    Messages: "Messages",
+    Notifications: "Notifications",
+    Profil: "Profil",
+  };
+
+  const goToRoute = (routeKey: string) => {
+    const target = routeTargets[routeKey];
+
+    if (!target) {
+      onClose();
+      return;
+    }
+
+    const tabNavigation = navigationRef.current;
+    if (typeof tabNavigation?.navigate === "function") {
+      tabNavigation.navigate(target);
+    }
+
+    onClose();
+  };
+
   return (
     <Modal
       visible={open}
@@ -242,9 +285,8 @@ function MobileDrawer({
                 style={styles.drawerItem}
                 onPress={() => {
                   if (!item.disabled) {
-                    (navigation as any).navigate(
-                      item.key === "Home" ? "Home" : item.key,
-                    );
+                    goToRoute(item.key);
+                    return;
                   }
                   onClose();
                 }}
@@ -255,14 +297,7 @@ function MobileDrawer({
                     size={18}
                     color={item.disabled ? COLORS.MUTED : COLORS.TEXT}
                   />
-                  <Text
-                    style={[
-                      styles.drawerItemLabel,
-                      item.disabled && styles.drawerItemLabelDisabled,
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
+                  <Text style={[styles.drawerItemLabel]}>{item.label}</Text>
                 </View>
 
                 {item.key === "Notifications" && UNREAD_NOTIFICATIONS > 0 && (
@@ -270,8 +305,6 @@ function MobileDrawer({
                     <Text style={styles.badgeText}>{UNREAD_NOTIFICATIONS}</Text>
                   </View>
                 )}
-
-                {item.disabled && <Text style={styles.soonTag}>Bientot</Text>}
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -295,10 +328,17 @@ function MobileBottomTabs({
   descriptors,
   navigation,
 }: BottomTabBarProps) {
+  const visibleRoutes = state.routes.filter((route) =>
+    VISIBLE_TAB_ROUTES.includes(route.name),
+  );
+
   return (
     <View style={styles.bottomBarWrap}>
       <View style={styles.bottomBar}>
-        {state.routes.map((route, index) => {
+        {visibleRoutes.map((route) => {
+          const index = state.routes.findIndex(
+            (item) => item.key === route.key,
+          );
           const isFocused = state.index === index;
           const options = descriptors[route.key].options;
           const label =
