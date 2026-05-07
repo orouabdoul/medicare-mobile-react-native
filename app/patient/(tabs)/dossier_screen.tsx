@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Modal,
@@ -235,6 +235,8 @@ const formatDate = (iso: string) =>
   });
 
 export default function MonDossierScreen() {
+  const scrollRef = useRef<ScrollView>(null);
+
   const patient = PATIENTS.find((p) => p.id === PATIENT_ID)!;
   const consultations = CONSULTATIONS.filter((c) => c.patientId === PATIENT_ID);
   const prescriptions = PRESCRIPTIONS.filter((p) => p.patientId === PATIENT_ID);
@@ -262,326 +264,344 @@ export default function MonDossierScreen() {
   );
   const [specialSituation, setSpecialSituation] = useState("Aucune");
 
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [activeTab]);
+
   const downloadPrescription = () => {
     Alert.alert("Telechargement", "Ordonnance telechargee (simulation).");
   };
 
   return (
     <>
-      <SafeScreen style={styles.screen}>
-        <Text style={styles.pageTitle}>Mon dossier medical</Text>
-        <Text style={styles.pageSubtitle}>
-          Toutes vos informations de sante en un seul endroit.
-        </Text>
-
-        <View style={styles.patientHeader}>
-          <View style={styles.avatarXL}>
-            <Text style={styles.avatarXLText}>
-              {patient.firstName[0]}
-              {patient.lastName[0]}
-            </Text>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <Text style={styles.patientName}>
-              {patient.firstName} {patient.lastName}
-            </Text>
-            <Text style={styles.patientMeta}>
-              {calcAge(patient.birthDate)} ans -{" "}
-              {patient.sex === "F" ? "Femme" : "Homme"} - {patient.address}
-            </Text>
-
-            <View style={styles.badgesRow}>
-              <Tag icon="water" text={patient.bloodGroup} danger />
-              <Tag text={`N dossier: MCB-${patient.id.toUpperCase()}-2026`} />
-              {patient.allergies.length > 0 && (
-                <Tag text={`${patient.allergies.length} allergie(s)`} warning />
-              )}
-            </View>
-          </View>
-        </View>
-
+      <SafeScreen style={styles.screen} scroll={false}>
         <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsRow}
+          ref={scrollRef}
+          style={styles.screenScroll}
+          contentContainerStyle={styles.screenContent}
+          showsVerticalScrollIndicator={false}
         >
-          <TabButton
-            label="Resume"
-            active={activeTab === "resume"}
-            onPress={() => setActiveTab("resume")}
-          />
-          <TabButton
-            label="Consultations"
-            active={activeTab === "consultations"}
-            onPress={() => setActiveTab("consultations")}
-          />
-          <TabButton
-            label="Prescriptions"
-            active={activeTab === "prescriptions"}
-            onPress={() => setActiveTab("prescriptions")}
-          />
-          <TabButton
-            label="Analyses"
-            active={activeTab === "analyses"}
-            onPress={() => setActiveTab("analyses")}
-          />
-          <TabButton
-            label="Antecedents"
-            active={activeTab === "antecedents"}
-            onPress={() => setActiveTab("antecedents")}
-          />
-        </ScrollView>
+          <Text style={styles.pageTitle}>Mon dossier medical</Text>
+          <Text style={styles.pageSubtitle}>
+            Toutes vos informations de sante en un seul endroit.
+          </Text>
 
-        {activeTab === "resume" && (
-          <View style={styles.tabBlock}>
-            <View style={styles.metricsGrid}>
-              <Metric
-                icon="human-male-height"
-                label="Taille"
-                value={`${patient.height} cm`}
-              />
-              <Metric
-                icon="weight-kilogram"
-                label="Poids"
-                value={`${patient.weight} kg`}
-              />
-              <Metric icon="chart-line" label="IMC" value={bmi} />
-              <Metric icon="water" label="Groupe" value={patient.bloodGroup} />
+          <View style={styles.patientHeader}>
+            <View style={styles.avatarXL}>
+              <Text style={styles.avatarXLText}>
+                {patient.firstName[0]}
+                {patient.lastName[0]}
+              </Text>
             </View>
 
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Evolution du poids (kg)</Text>
-              <View style={styles.chartWrap}>
-                {WEIGHT_HISTORY.map((p) => {
-                  const h = Math.max(25, (p.value - 70) * 14);
+            <View style={{ flex: 1 }}>
+              <Text style={styles.patientName}>
+                {patient.firstName} {patient.lastName}
+              </Text>
+              <Text style={styles.patientMeta}>
+                {calcAge(patient.birthDate)} ans -{" "}
+                {patient.sex === "F" ? "Femme" : "Homme"} - {patient.address}
+              </Text>
+
+              <View style={styles.badgesRow}>
+                <Tag icon="water" text={patient.bloodGroup} danger />
+                <Tag text={`N dossier: MCB-${patient.id.toUpperCase()}-2026`} />
+                {patient.allergies.length > 0 && (
+                  <Tag
+                    text={`${patient.allergies.length} allergie(s)`}
+                    warning
+                  />
+                )}
+              </View>
+            </View>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabsRow}
+          >
+            <TabButton
+              label="Resume"
+              active={activeTab === "resume"}
+              onPress={() => setActiveTab("resume")}
+            />
+            <TabButton
+              label="Consultations"
+              active={activeTab === "consultations"}
+              onPress={() => setActiveTab("consultations")}
+            />
+            <TabButton
+              label="Prescriptions"
+              active={activeTab === "prescriptions"}
+              onPress={() => setActiveTab("prescriptions")}
+            />
+            <TabButton
+              label="Analyses"
+              active={activeTab === "analyses"}
+              onPress={() => setActiveTab("analyses")}
+            />
+            <TabButton
+              label="Antecedents"
+              active={activeTab === "antecedents"}
+              onPress={() => setActiveTab("antecedents")}
+            />
+          </ScrollView>
+
+          {activeTab === "resume" && (
+            <View style={styles.tabBlock}>
+              <View style={styles.metricsGrid}>
+                <Metric
+                  icon="human-male-height"
+                  label="Taille"
+                  value={`${patient.height} cm`}
+                />
+                <Metric
+                  icon="weight-kilogram"
+                  label="Poids"
+                  value={`${patient.weight} kg`}
+                />
+                <Metric icon="chart-line" label="IMC" value={bmi} />
+                <Metric
+                  icon="water"
+                  label="Groupe"
+                  value={patient.bloodGroup}
+                />
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Evolution du poids (kg)</Text>
+                <View style={styles.chartWrap}>
+                  {WEIGHT_HISTORY.map((p) => {
+                    const h = Math.max(25, (p.value - 70) * 14);
+                    return (
+                      <View key={p.date} style={styles.barCol}>
+                        <View style={[styles.bar, { height: h }]} />
+                        <Text style={styles.barValue}>{p.value}</Text>
+                        <Text style={styles.barLabel}>{p.date}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Allergies et antecedents</Text>
+
+                <Text style={styles.subLabel}>Allergies</Text>
+                {patient.allergies.length === 0 ? (
+                  <Text style={styles.emptyText}>Aucune connue</Text>
+                ) : (
+                  <View style={styles.badgesRow}>
+                    {patient.allergies.map((a) => (
+                      <Tag key={a} text={a} danger />
+                    ))}
+                  </View>
+                )}
+
+                <Text style={[styles.subLabel, { marginTop: 12 }]}>
+                  Maladies chroniques
+                </Text>
+                {patient.chronicConditions.length === 0 ? (
+                  <Text style={styles.emptyText}>Aucune</Text>
+                ) : (
+                  <View style={styles.badgesRow}>
+                    {patient.chronicConditions.map((c) => (
+                      <Tag key={c} text={c} warning />
+                    ))}
+                  </View>
+                )}
+              </View>
+            </View>
+          )}
+
+          {activeTab === "consultations" && (
+            <View style={styles.tabBlock}>
+              <Text style={styles.helperText}>
+                {consultations.length} consultation(s)
+              </Text>
+
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View style={styles.filterRow}>
+                  <FilterChip
+                    label="Tous"
+                    active={doctorFilter === "all"}
+                    onPress={() => setDoctorFilter("all")}
+                  />
+                  {DOCTORS.map((d) => (
+                    <FilterChip
+                      key={d.id}
+                      label={`Dr. ${d.lastName}`}
+                      active={doctorFilter === d.id}
+                      onPress={() => setDoctorFilter(d.id)}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+
+              {consultations
+                .filter(
+                  (c) => doctorFilter === "all" || c.doctorId === doctorFilter,
+                )
+                .map((c) => {
+                  const d = getDoctor(c.doctorId)!;
                   return (
-                    <View key={p.date} style={styles.barCol}>
-                      <View style={[styles.bar, { height: h }]} />
-                      <Text style={styles.barValue}>{p.value}</Text>
-                      <Text style={styles.barLabel}>{p.date}</Text>
+                    <View key={c.id} style={styles.card}>
+                      <View style={styles.rowBetween}>
+                        <View style={{ flex: 1, paddingRight: 8 }}>
+                          <Text style={styles.smallMuted}>
+                            {formatDate(c.date)}
+                          </Text>
+                          <Text style={styles.itemTitle}>{c.diagnosis}</Text>
+                          <Text style={styles.itemSub}>
+                            Dr. {d.firstName} {d.lastName} - {c.hospital}
+                          </Text>
+                          <Text style={styles.itemSub}>Motif: {c.reason}</Text>
+                        </View>
+
+                        <TouchableOpacity
+                          style={styles.outlineBtn}
+                          onPress={() => setConsultModal(c)}
+                        >
+                          <MaterialCommunityIcons
+                            name="eye-outline"
+                            size={15}
+                            color={COLORS.text}
+                          />
+                          <Text style={styles.outlineBtnText}>Details</Text>
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   );
                 })}
-              </View>
             </View>
+          )}
 
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Allergies et antecedents</Text>
-
-              <Text style={styles.subLabel}>Allergies</Text>
-              {patient.allergies.length === 0 ? (
-                <Text style={styles.emptyText}>Aucune connue</Text>
-              ) : (
-                <View style={styles.badgesRow}>
-                  {patient.allergies.map((a) => (
-                    <Tag key={a} text={a} danger />
-                  ))}
-                </View>
-              )}
-
-              <Text style={[styles.subLabel, { marginTop: 12 }]}>
-                Maladies chroniques
-              </Text>
-              {patient.chronicConditions.length === 0 ? (
-                <Text style={styles.emptyText}>Aucune</Text>
-              ) : (
-                <View style={styles.badgesRow}>
-                  {patient.chronicConditions.map((c) => (
-                    <Tag key={c} text={c} warning />
-                  ))}
-                </View>
-              )}
-            </View>
-          </View>
-        )}
-
-        {activeTab === "consultations" && (
-          <View style={styles.tabBlock}>
-            <Text style={styles.helperText}>
-              {consultations.length} consultation(s)
-            </Text>
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.filterRow}>
-                <FilterChip
-                  label="Tous"
-                  active={doctorFilter === "all"}
-                  onPress={() => setDoctorFilter("all")}
-                />
-                {DOCTORS.map((d) => (
-                  <FilterChip
-                    key={d.id}
-                    label={`Dr. ${d.lastName}`}
-                    active={doctorFilter === d.id}
-                    onPress={() => setDoctorFilter(d.id)}
-                  />
-                ))}
-              </View>
-            </ScrollView>
-
-            {consultations
-              .filter(
-                (c) => doctorFilter === "all" || c.doctorId === doctorFilter,
-              )
-              .map((c) => {
-                const d = getDoctor(c.doctorId)!;
+          {activeTab === "prescriptions" && (
+            <View style={styles.tabBlock}>
+              {prescriptions.map((p) => {
+                const d = getDoctor(p.doctorId)!;
                 return (
-                  <View key={c.id} style={styles.card}>
+                  <View key={p.id} style={styles.card}>
                     <View style={styles.rowBetween}>
                       <View style={{ flex: 1, paddingRight: 8 }}>
                         <Text style={styles.smallMuted}>
-                          {formatDate(c.date)}
+                          {formatDate(p.date)}
                         </Text>
-                        <Text style={styles.itemTitle}>{c.diagnosis}</Text>
+                        <Text style={styles.itemTitle}>Dr. {d.lastName}</Text>
                         <Text style={styles.itemSub}>
-                          Dr. {d.firstName} {d.lastName} - {c.hospital}
+                          {p.medications.length} medicament(s)
                         </Text>
-                        <Text style={styles.itemSub}>Motif: {c.reason}</Text>
                       </View>
 
+                      <StatusPill status={p.status} />
+                    </View>
+
+                    <View style={[styles.row, { marginTop: 10 }]}>
                       <TouchableOpacity
-                        style={styles.outlineBtn}
-                        onPress={() => setConsultModal(c)}
+                        style={styles.ghostBtn}
+                        onPress={() => setRxModal(p)}
                       >
                         <MaterialCommunityIcons
                           name="eye-outline"
                           size={15}
-                          color={COLORS.text}
+                          color={COLORS.primary}
                         />
-                        <Text style={styles.outlineBtnText}>Details</Text>
+                        <Text style={styles.ghostBtnText}>Voir</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.ghostBtn}
+                        onPress={downloadPrescription}
+                      >
+                        <MaterialCommunityIcons
+                          name="download"
+                          size={15}
+                          color={COLORS.primary}
+                        />
+                        <Text style={styles.ghostBtnText}>PDF</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
                 );
               })}
-          </View>
-        )}
+            </View>
+          )}
 
-        {activeTab === "prescriptions" && (
-          <View style={styles.tabBlock}>
-            {prescriptions.map((p) => {
-              const d = getDoctor(p.doctorId)!;
-              return (
-                <View key={p.id} style={styles.card}>
+          {activeTab === "analyses" && (
+            <View style={styles.tabBlock}>
+              {analyses.map((a) => (
+                <View key={a.id} style={styles.card}>
                   <View style={styles.rowBetween}>
                     <View style={{ flex: 1, paddingRight: 8 }}>
-                      <Text style={styles.smallMuted}>
-                        {formatDate(p.date)}
-                      </Text>
-                      <Text style={styles.itemTitle}>Dr. {d.lastName}</Text>
+                      <Text style={styles.itemTitle}>{a.type}</Text>
                       <Text style={styles.itemSub}>
-                        {p.medications.length} medicament(s)
+                        {a.laboratory} - {formatDate(a.date)}
                       </Text>
                     </View>
 
-                    <StatusPill status={p.status} />
+                    <StatusPill status={a.status} />
                   </View>
 
-                  <View style={[styles.row, { marginTop: 10 }]}>
+                  {a.status === "disponible" && (
                     <TouchableOpacity
-                      style={styles.ghostBtn}
-                      onPress={() => setRxModal(p)}
+                      style={[styles.outlineBtn, { marginTop: 10 }]}
+                      onPress={() => setAnalyseModal(a)}
                     >
                       <MaterialCommunityIcons
                         name="eye-outline"
                         size={15}
-                        color={COLORS.primary}
+                        color={COLORS.text}
                       />
-                      <Text style={styles.ghostBtnText}>Voir</Text>
+                      <Text style={styles.outlineBtnText}>Voir resultats</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                      style={styles.ghostBtn}
-                      onPress={downloadPrescription}
-                    >
-                      <MaterialCommunityIcons
-                        name="download"
-                        size={15}
-                        color={COLORS.primary}
-                      />
-                      <Text style={styles.ghostBtnText}>PDF</Text>
-                    </TouchableOpacity>
-                  </View>
+                  )}
                 </View>
-              );
-            })}
-          </View>
-        )}
-
-        {activeTab === "analyses" && (
-          <View style={styles.tabBlock}>
-            {analyses.map((a) => (
-              <View key={a.id} style={styles.card}>
-                <View style={styles.rowBetween}>
-                  <View style={{ flex: 1, paddingRight: 8 }}>
-                    <Text style={styles.itemTitle}>{a.type}</Text>
-                    <Text style={styles.itemSub}>
-                      {a.laboratory} - {formatDate(a.date)}
-                    </Text>
-                  </View>
-
-                  <StatusPill status={a.status} />
-                </View>
-
-                {a.status === "disponible" && (
-                  <TouchableOpacity
-                    style={[styles.outlineBtn, { marginTop: 10 }]}
-                    onPress={() => setAnalyseModal(a)}
-                  >
-                    <MaterialCommunityIcons
-                      name="eye-outline"
-                      size={15}
-                      color={COLORS.text}
-                    />
-                    <Text style={styles.outlineBtnText}>Voir resultats</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            ))}
-          </View>
-        )}
-
-        {activeTab === "antecedents" && (
-          <View style={styles.tabBlock}>
-            <View style={styles.card}>
-              <Text style={styles.inputLabel}>Antecedents medicaux</Text>
-              <TextInput
-                style={styles.inputArea}
-                value={editedConditions}
-                onChangeText={setEditedConditions}
-                multiline
-              />
-
-              <Text style={styles.inputLabel}>Allergies connues</Text>
-              <TextInput
-                style={styles.inputArea}
-                value={editedAllergies}
-                onChangeText={setEditedAllergies}
-                multiline
-              />
-
-              <Text style={styles.inputLabel}>
-                Handicap / situation particuliere
-              </Text>
-              <TextInput
-                style={styles.input}
-                value={specialSituation}
-                onChangeText={setSpecialSituation}
-              />
-
-              <TouchableOpacity
-                style={styles.primaryBtn}
-                onPress={() =>
-                  Alert.alert("Enregistre", "Antecedents enregistres.")
-                }
-              >
-                <Text style={styles.primaryBtnText}>
-                  Enregistrer les modifications
-                </Text>
-              </TouchableOpacity>
+              ))}
             </View>
-          </View>
-        )}
+          )}
+
+          {activeTab === "antecedents" && (
+            <View style={styles.tabBlock}>
+              <View style={styles.card}>
+                <Text style={styles.inputLabel}>Antecedents medicaux</Text>
+                <TextInput
+                  style={styles.inputArea}
+                  value={editedConditions}
+                  onChangeText={setEditedConditions}
+                  multiline
+                />
+
+                <Text style={styles.inputLabel}>Allergies connues</Text>
+                <TextInput
+                  style={styles.inputArea}
+                  value={editedAllergies}
+                  onChangeText={setEditedAllergies}
+                  multiline
+                />
+
+                <Text style={styles.inputLabel}>
+                  Handicap / situation particuliere
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={specialSituation}
+                  onChangeText={setSpecialSituation}
+                />
+
+                <TouchableOpacity
+                  style={styles.primaryBtn}
+                  onPress={() =>
+                    Alert.alert("Enregistre", "Antecedents enregistres.")
+                  }
+                >
+                  <Text style={styles.primaryBtnText}>
+                    Enregistrer les modifications
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+        </ScrollView>
       </SafeScreen>
 
       <Modal
@@ -970,9 +990,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.bg,
   },
-  content: {
+  screenScroll: {
+    flex: 1,
+    alignSelf: "stretch",
+  },
+  screenContent: {
     padding: 14,
     paddingBottom: 24,
+    gap: 10,
+    alignItems: "stretch",
   },
   pageTitle: {
     color: COLORS.text,

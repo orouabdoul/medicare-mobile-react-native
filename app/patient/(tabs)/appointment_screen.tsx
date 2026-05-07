@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Modal,
@@ -127,6 +127,7 @@ const APPOINTMENTS: Appointment[] = [
 ];
 
 export default function AppointmentScreen() {
+  const scrollRef = useRef<ScrollView>(null);
   const { width } = useWindowDimensions();
   const isTablet = width >= 980;
 
@@ -303,157 +304,219 @@ export default function AppointmentScreen() {
 
   const selectedDoctor = chosenDoctor ? getDoctor(chosenDoctor) : null;
 
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [cursor, selectedDay]);
+
   return (
-    <SafeScreen style={styles.screen}>
-      <View style={styles.titleRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Rendez-vous</Text>
-          <Text style={styles.subtitle}>
-            G�rez vos consultations et planifiez de nouveaux rendez-vous.
-          </Text>
+    <SafeScreen style={styles.screen} scroll={false}>
+      <ScrollView
+        ref={scrollRef}
+        style={styles.screenScroll}
+        contentContainerStyle={styles.screenContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.titleRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>Rendez-vous</Text>
+            <Text style={styles.subtitle}>
+              G�rez vos consultations et planifiez de nouveaux rendez-vous.
+            </Text>
+          </View>
+
+          <TouchableOpacity style={styles.newButton} onPress={() => openNew()}>
+            <MaterialCommunityIcons name="plus" size={16} color={COLORS.card} />
+            <Text style={styles.newButtonText}>Nouveau RDV</Text>
+          </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.newButton} onPress={() => openNew()}>
-          <MaterialCommunityIcons name="plus" size={16} color={COLORS.card} />
-          <Text style={styles.newButtonText}>Nouveau RDV</Text>
-        </TouchableOpacity>
-      </View>
+        <View style={[styles.grid, isTablet && styles.gridTablet]}>
+          <View style={[styles.leftCol, isTablet && styles.leftColTablet]}>
+            <View style={styles.card}>
+              <View style={styles.calendarHeader}>
+                <TouchableOpacity
+                  style={styles.iconGhostBtn}
+                  onPress={goPrevMonth}
+                >
+                  <MaterialCommunityIcons
+                    name="chevron-left"
+                    size={18}
+                    color={COLORS.text}
+                  />
+                </TouchableOpacity>
 
-      <View style={[styles.grid, isTablet && styles.gridTablet]}>
-        <View style={[styles.leftCol, isTablet && styles.leftColTablet]}>
-          <View style={styles.card}>
-            <View style={styles.calendarHeader}>
-              <TouchableOpacity
-                style={styles.iconGhostBtn}
-                onPress={goPrevMonth}
-              >
-                <MaterialCommunityIcons
-                  name="chevron-left"
-                  size={18}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
+                <Text style={styles.monthTitle}>{monthLabel}</Text>
 
-              <Text style={styles.monthTitle}>{monthLabel}</Text>
+                <TouchableOpacity
+                  style={styles.iconGhostBtn}
+                  onPress={goNextMonth}
+                >
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={18}
+                    color={COLORS.text}
+                  />
+                </TouchableOpacity>
+              </View>
 
-              <TouchableOpacity
-                style={styles.iconGhostBtn}
-                onPress={goNextMonth}
-              >
-                <MaterialCommunityIcons
-                  name="chevron-right"
-                  size={18}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-            </View>
+              <View style={styles.weekRow}>
+                {["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(
+                  (day) => (
+                    <Text key={day} style={styles.weekLabel}>
+                      {day}
+                    </Text>
+                  ),
+                )}
+              </View>
 
-            <View style={styles.weekRow}>
-              {["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map((day) => (
-                <Text key={day} style={styles.weekLabel}>
-                  {day}
-                </Text>
-              ))}
-            </View>
+              <View style={styles.calendarGrid}>
+                {cells.map((cell, index) => {
+                  if (!cell) {
+                    return (
+                      <View key={`empty-${index}`} style={styles.emptyCell} />
+                    );
+                  }
 
-            <View style={styles.calendarGrid}>
-              {cells.map((cell, index) => {
-                if (!cell) {
-                  return (
-                    <View key={`empty-${index}`} style={styles.emptyCell} />
+                  const date = new Date(
+                    cursor.getFullYear(),
+                    cursor.getMonth(),
+                    cell,
                   );
-                }
+                  const isToday =
+                    date.toDateString() === new Date().toDateString();
+                  const isSelected = cell === selectedDay;
+                  const dotCount = Math.min(
+                    apptsByDay.get(cell)?.length ?? 0,
+                    3,
+                  );
 
-                const date = new Date(
-                  cursor.getFullYear(),
-                  cursor.getMonth(),
-                  cell,
-                );
-                const isToday =
-                  date.toDateString() === new Date().toDateString();
-                const isSelected = cell === selectedDay;
-                const dotCount = Math.min(apptsByDay.get(cell)?.length ?? 0, 3);
-
-                return (
-                  <TouchableOpacity
-                    key={`day-${index}`}
-                    style={[
-                      styles.dayCell,
-                      isToday && styles.dayCellToday,
-                      isSelected && styles.dayCellSelected,
-                    ]}
-                    onPress={() =>
-                      setSelectedDay((current) =>
-                        current === cell ? null : cell,
-                      )
-                    }
-                    activeOpacity={0.85}
-                  >
-                    <Text
+                  return (
+                    <TouchableOpacity
+                      key={`day-${index}`}
                       style={[
-                        styles.dayText,
-                        isToday && styles.dayTextToday,
-                        isSelected && styles.dayTextSelected,
+                        styles.dayCell,
+                        isToday && styles.dayCellToday,
+                        isSelected && styles.dayCellSelected,
                       ]}
+                      onPress={() =>
+                        setSelectedDay((current) =>
+                          current === cell ? null : cell,
+                        )
+                      }
+                      activeOpacity={0.85}
                     >
-                      {cell}
+                      <Text
+                        style={[
+                          styles.dayText,
+                          isToday && styles.dayTextToday,
+                          isSelected && styles.dayTextSelected,
+                        ]}
+                      >
+                        {cell}
+                      </Text>
+
+                      {dotCount > 0 && (
+                        <View style={styles.dotsRow}>
+                          {Array.from({ length: dotCount }).map(
+                            (_, dotIndex) => (
+                              <View
+                                key={`dot-${dotIndex}`}
+                                style={[
+                                  styles.dot,
+                                  isSelected && {
+                                    backgroundColor: COLORS.card,
+                                  },
+                                ]}
+                              />
+                            ),
+                          )}
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {selectedDay && (
+                <View style={styles.dayPanel}>
+                  <View style={styles.dayPanelHeader}>
+                    <Text style={styles.dayPanelTitle}>
+                      {new Date(
+                        cursor.getFullYear(),
+                        cursor.getMonth(),
+                        selectedDay,
+                      ).toLocaleDateString("fr-FR", {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                      })}
                     </Text>
 
-                    {dotCount > 0 && (
-                      <View style={styles.dotsRow}>
-                        {Array.from({ length: dotCount }).map((_, dotIndex) => (
-                          <View
-                            key={`dot-${dotIndex}`}
-                            style={[
-                              styles.dot,
-                              isSelected && { backgroundColor: COLORS.card },
-                            ]}
-                          />
-                        ))}
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+                    <TouchableOpacity
+                      style={styles.smallOutlineBtn}
+                      onPress={() => openNew(selectedDay)}
+                    >
+                      <MaterialCommunityIcons
+                        name="plus"
+                        size={12}
+                        color={COLORS.primary}
+                      />
+                      <Text style={styles.smallOutlineText}>RDV ce jour</Text>
+                    </TouchableOpacity>
+                  </View>
 
-            {selectedDay && (
-              <View style={styles.dayPanel}>
-                <View style={styles.dayPanelHeader}>
-                  <Text style={styles.dayPanelTitle}>
-                    {new Date(
-                      cursor.getFullYear(),
-                      cursor.getMonth(),
-                      selectedDay,
-                    ).toLocaleDateString("fr-FR", {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                    })}
-                  </Text>
+                  {dayAppts.length === 0 ? (
+                    <Text style={styles.emptyText}>
+                      Aucun rendez-vous ce jour.
+                    </Text>
+                  ) : (
+                    dayAppts.map((item) => {
+                      const doctor = getDoctor(item.doctorId);
+                      return (
+                        <View key={item.id} style={styles.dayApptItem}>
+                          <View style={styles.avatarSm}>
+                            <Text style={styles.avatarSmText}>
+                              {doctor.firstName[0]}
+                              {doctor.lastName[0]}
+                            </Text>
+                          </View>
 
-                  <TouchableOpacity
-                    style={styles.smallOutlineBtn}
-                    onPress={() => openNew(selectedDay)}
-                  >
-                    <MaterialCommunityIcons
-                      name="plus"
-                      size={12}
-                      color={COLORS.primary}
-                    />
-                    <Text style={styles.smallOutlineText}>RDV ce jour</Text>
-                  </TouchableOpacity>
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.dayApptDoctor}>
+                              Dr. {doctor.lastName}
+                            </Text>
+                            <Text style={styles.dayApptMeta}>
+                              {new Date(item.date).toLocaleTimeString("fr-FR", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                              {" � "}
+                              {item.reason}
+                            </Text>
+                          </View>
+
+                          <StatusPill status={item.status} />
+                        </View>
+                      );
+                    })
+                  )}
                 </View>
+              )}
+            </View>
+          </View>
 
-                {dayAppts.length === 0 ? (
-                  <Text style={styles.emptyText}>
-                    Aucun rendez-vous ce jour.
-                  </Text>
-                ) : (
-                  dayAppts.map((item) => {
-                    const doctor = getDoctor(item.doctorId);
-                    return (
-                      <View key={item.id} style={styles.dayApptItem}>
+          <View style={[styles.rightCol, isTablet && styles.rightColTablet]}>
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>Prochains rendez-vous</Text>
+
+              {upcoming.length === 0 ? (
+                <Text style={styles.emptyText}>Aucun rendez-vous � venir.</Text>
+              ) : (
+                upcoming.map((item) => {
+                  const doctor = getDoctor(item.doctorId);
+                  return (
+                    <View key={item.id} style={styles.upcomingItem}>
+                      <View style={styles.upcomingTop}>
                         <View style={styles.avatarSm}>
                           <Text style={styles.avatarSmText}>
                             {doctor.firstName[0]}
@@ -462,41 +525,123 @@ export default function AppointmentScreen() {
                         </View>
 
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.dayApptDoctor}>
-                            Dr. {doctor.lastName}
+                          <Text style={styles.upcomingDoctor}>
+                            Dr. {doctor.firstName} {doctor.lastName}
                           </Text>
-                          <Text style={styles.dayApptMeta}>
+                          <Text style={styles.upcomingSpecialty}>
+                            {doctor.specialty}
+                          </Text>
+                          <Text style={styles.upcomingDate}>
+                            {new Date(item.date).toLocaleDateString("fr-FR", {
+                              dateStyle: "medium",
+                            })}
+                            {" � "}
                             {new Date(item.date).toLocaleTimeString("fr-FR", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
-                            {" � "}
-                            {item.reason}
                           </Text>
                         </View>
 
                         <StatusPill status={item.status} />
                       </View>
-                    );
-                  })
-                )}
-              </View>
-            )}
+
+                      <View style={styles.upcomingActions}>
+                        <TouchableOpacity
+                          style={styles.smallOutlineBtn}
+                          onPress={() => openReschedule(item)}
+                        >
+                          <Text style={styles.smallOutlineText}>
+                            Reprogrammer
+                          </Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          style={styles.cancelBtn}
+                          onPress={() => cancelRdv(item.id)}
+                        >
+                          <Text style={styles.cancelBtnText}>Annuler</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  );
+                })
+              )}
+            </View>
           </View>
         </View>
 
-        <View style={[styles.rightCol, isTablet && styles.rightColTablet]}>
-          <View style={styles.card}>
-            <Text style={styles.sectionTitle}>Prochains rendez-vous</Text>
+        <Modal
+          visible={newOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => {
+            setNewOpen(false);
+            resetNewFlow();
+          }}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Nouveau rendez-vous</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setNewOpen(false);
+                    resetNewFlow();
+                  }}
+                >
+                  <MaterialCommunityIcons
+                    name="close"
+                    size={20}
+                    color={COLORS.text}
+                  />
+                </TouchableOpacity>
+              </View>
 
-            {upcoming.length === 0 ? (
-              <Text style={styles.emptyText}>Aucun rendez-vous � venir.</Text>
-            ) : (
-              upcoming.map((item) => {
-                const doctor = getDoctor(item.doctorId);
-                return (
-                  <View key={item.id} style={styles.upcomingItem}>
-                    <View style={styles.upcomingTop}>
+              <View style={styles.stepperRow}>
+                {[1, 2, 3].map((value) => (
+                  <View key={value} style={styles.stepItem}>
+                    <View
+                      style={[
+                        styles.stepBadge,
+                        step >= value && styles.stepBadgeActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.stepText,
+                          step >= value && styles.stepTextActive,
+                        ]}
+                      >
+                        {value}
+                      </Text>
+                    </View>
+                    {value < 3 && (
+                      <View
+                        style={[
+                          styles.stepLine,
+                          step > value && styles.stepLineActive,
+                        ]}
+                      />
+                    )}
+                  </View>
+                ))}
+              </View>
+
+              {step === 1 && (
+                <ScrollView style={{ maxHeight: 320 }}>
+                  {DOCTORS.map((doctor) => (
+                    <TouchableOpacity
+                      key={doctor.id}
+                      style={[
+                        styles.doctorCard,
+                        chosenDoctor === doctor.id && styles.doctorCardActive,
+                      ]}
+                      onPress={() => {
+                        setChosenDoctor(doctor.id);
+                        setStep(2);
+                      }}
+                    >
                       <View style={styles.avatarSm}>
                         <Text style={styles.avatarSmText}>
                           {doctor.firstName[0]}
@@ -505,384 +650,265 @@ export default function AppointmentScreen() {
                       </View>
 
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.upcomingDoctor}>
+                        <Text style={styles.doctorName}>
                           Dr. {doctor.firstName} {doctor.lastName}
                         </Text>
-                        <Text style={styles.upcomingSpecialty}>
+                        <Text style={styles.doctorMeta}>
                           {doctor.specialty}
-                        </Text>
-                        <Text style={styles.upcomingDate}>
-                          {new Date(item.date).toLocaleDateString("fr-FR", {
-                            dateStyle: "medium",
-                          })}
                           {" � "}
-                          {new Date(item.date).toLocaleTimeString("fr-FR", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {doctor.hospital}
                         </Text>
                       </View>
 
-                      <StatusPill status={item.status} />
-                    </View>
-
-                    <View style={styles.upcomingActions}>
-                      <TouchableOpacity
-                        style={styles.smallOutlineBtn}
-                        onPress={() => openReschedule(item)}
-                      >
-                        <Text style={styles.smallOutlineText}>
-                          Reprogrammer
-                        </Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.cancelBtn}
-                        onPress={() => cancelRdv(item.id)}
-                      >
-                        <Text style={styles.cancelBtnText}>Annuler</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                );
-              })
-            )}
-          </View>
-        </View>
-      </View>
-
-      <Modal
-        visible={newOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          setNewOpen(false);
-          resetNewFlow();
-        }}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Nouveau rendez-vous</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  setNewOpen(false);
-                  resetNewFlow();
-                }}
-              >
-                <MaterialCommunityIcons
-                  name="close"
-                  size={20}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.stepperRow}>
-              {[1, 2, 3].map((value) => (
-                <View key={value} style={styles.stepItem}>
-                  <View
-                    style={[
-                      styles.stepBadge,
-                      step >= value && styles.stepBadgeActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.stepText,
-                        step >= value && styles.stepTextActive,
-                      ]}
-                    >
-                      {value}
-                    </Text>
-                  </View>
-                  {value < 3 && (
-                    <View
-                      style={[
-                        styles.stepLine,
-                        step > value && styles.stepLineActive,
-                      ]}
-                    />
-                  )}
-                </View>
-              ))}
-            </View>
-
-            {step === 1 && (
-              <ScrollView style={{ maxHeight: 320 }}>
-                {DOCTORS.map((doctor) => (
-                  <TouchableOpacity
-                    key={doctor.id}
-                    style={[
-                      styles.doctorCard,
-                      chosenDoctor === doctor.id && styles.doctorCardActive,
-                    ]}
-                    onPress={() => {
-                      setChosenDoctor(doctor.id);
-                      setStep(2);
-                    }}
-                  >
-                    <View style={styles.avatarSm}>
-                      <Text style={styles.avatarSmText}>
-                        {doctor.firstName[0]}
-                        {doctor.lastName[0]}
-                      </Text>
-                    </View>
-
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.doctorName}>
-                        Dr. {doctor.firstName} {doctor.lastName}
-                      </Text>
-                      <Text style={styles.doctorMeta}>
-                        {doctor.specialty}
-                        {" � "}
-                        {doctor.hospital}
-                      </Text>
-                    </View>
-
-                    <View style={styles.ratingPill}>
-                      <MaterialCommunityIcons
-                        name="star"
-                        size={12}
-                        color={COLORS.accent}
-                      />
-                      <Text style={styles.ratingText}>{doctor.rating}</Text>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            )}
-
-            {step === 2 && (
-              <>
-                <Text style={styles.modalSectionTitle}>Choisissez un jour</Text>
-                <View style={styles.calendarGridMini}>
-                  {cells.map((cell, index) => {
-                    if (!cell) {
-                      return (
-                        <View
-                          key={`mini-empty-${index}`}
-                          style={styles.emptyCellMini}
+                      <View style={styles.ratingPill}>
+                        <MaterialCommunityIcons
+                          name="star"
+                          size={12}
+                          color={COLORS.accent}
                         />
+                        <Text style={styles.ratingText}>{doctor.rating}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
+
+              {step === 2 && (
+                <>
+                  <Text style={styles.modalSectionTitle}>
+                    Choisissez un jour
+                  </Text>
+                  <View style={styles.calendarGridMini}>
+                    {cells.map((cell, index) => {
+                      if (!cell) {
+                        return (
+                          <View
+                            key={`mini-empty-${index}`}
+                            style={styles.emptyCellMini}
+                          />
+                        );
+                      }
+
+                      const date = new Date(
+                        cursor.getFullYear(),
+                        cursor.getMonth(),
+                        cell,
                       );
-                    }
+                      const isPast =
+                        date < new Date(new Date().setHours(0, 0, 0, 0));
+                      const isPicked = chosenDate === cell;
 
-                    const date = new Date(
-                      cursor.getFullYear(),
-                      cursor.getMonth(),
-                      cell,
-                    );
-                    const isPast =
-                      date < new Date(new Date().setHours(0, 0, 0, 0));
-                    const isPicked = chosenDate === cell;
-
-                    return (
-                      <TouchableOpacity
-                        key={`mini-${index}`}
-                        disabled={isPast}
-                        style={[
-                          styles.miniDayCell,
-                          isPast && styles.miniDayCellDisabled,
-                          isPicked && styles.miniDayCellSelected,
-                        ]}
-                        onPress={() => {
-                          if (!isPast) setChosenDate(cell);
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.miniDayText,
-                            isPicked && styles.miniDayTextSelected,
-                          ]}
-                        >
-                          {cell}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                {!!chosenDate && (
-                  <>
-                    <Text style={[styles.modalSectionTitle, { marginTop: 10 }]}>
-                      Cr�neaux
-                    </Text>
-                    <View style={styles.slotsGrid}>
-                      {SLOTS.map((slot) => (
+                      return (
                         <TouchableOpacity
-                          key={slot}
+                          key={`mini-${index}`}
+                          disabled={isPast}
                           style={[
-                            styles.slotBtn,
-                            chosenSlot === slot && styles.slotBtnActive,
+                            styles.miniDayCell,
+                            isPast && styles.miniDayCellDisabled,
+                            isPicked && styles.miniDayCellSelected,
                           ]}
-                          onPress={() => setChosenSlot(slot)}
+                          onPress={() => {
+                            if (!isPast) setChosenDate(cell);
+                          }}
                         >
                           <Text
                             style={[
-                              styles.slotText,
-                              chosenSlot === slot && styles.slotTextActive,
+                              styles.miniDayText,
+                              isPicked && styles.miniDayTextSelected,
                             ]}
                           >
-                            {slot}
+                            {cell}
                           </Text>
                         </TouchableOpacity>
-                      ))}
-                    </View>
-                  </>
-                )}
+                      );
+                    })}
+                  </View>
 
-                <View style={styles.modalActionsRow}>
-                  <TouchableOpacity
-                    style={styles.ghostBtn}
-                    onPress={() => setStep(1)}
-                  >
-                    <Text style={styles.ghostBtnText}>Pr�c�dent</Text>
-                  </TouchableOpacity>
+                  {!!chosenDate && (
+                    <>
+                      <Text
+                        style={[styles.modalSectionTitle, { marginTop: 10 }]}
+                      >
+                        Cr�neaux
+                      </Text>
+                      <View style={styles.slotsGrid}>
+                        {SLOTS.map((slot) => (
+                          <TouchableOpacity
+                            key={slot}
+                            style={[
+                              styles.slotBtn,
+                              chosenSlot === slot && styles.slotBtnActive,
+                            ]}
+                            onPress={() => setChosenSlot(slot)}
+                          >
+                            <Text
+                              style={[
+                                styles.slotText,
+                                chosenSlot === slot && styles.slotTextActive,
+                              ]}
+                            >
+                              {slot}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </>
+                  )}
 
-                  <TouchableOpacity
-                    style={[
-                      styles.primaryBtn,
-                      (!chosenDate || !chosenSlot) && styles.btnDisabled,
-                    ]}
-                    onPress={() => setStep(3)}
-                    disabled={!chosenDate || !chosenSlot}
-                  >
-                    <Text style={styles.primaryBtnText}>Suivant</Text>
-                  </TouchableOpacity>
-                </View>
-              </>
-            )}
+                  <View style={styles.modalActionsRow}>
+                    <TouchableOpacity
+                      style={styles.ghostBtn}
+                      onPress={() => setStep(1)}
+                    >
+                      <Text style={styles.ghostBtnText}>Pr�c�dent</Text>
+                    </TouchableOpacity>
 
-            {step === 3 && (
-              <>
-                <Text style={styles.modalSectionTitle}>
-                  Motif de consultation
-                </Text>
-                <TextInput
-                  value={reason}
-                  onChangeText={setReason}
-                  placeholder="Ex. Suivi tension, douleurs, contr�le"
-                  placeholderTextColor={COLORS.muted}
-                  multiline
-                  style={styles.reasonInput}
-                />
+                    <TouchableOpacity
+                      style={[
+                        styles.primaryBtn,
+                        (!chosenDate || !chosenSlot) && styles.btnDisabled,
+                      ]}
+                      onPress={() => setStep(3)}
+                      disabled={!chosenDate || !chosenSlot}
+                    >
+                      <Text style={styles.primaryBtnText}>Suivant</Text>
+                    </TouchableOpacity>
+                  </View>
+                </>
+              )}
 
-                <View style={styles.summaryBox}>
-                  <Text style={styles.summaryLine}>
-                    Dr. {selectedDoctor?.lastName} � {selectedDoctor?.specialty}
+              {step === 3 && (
+                <>
+                  <Text style={styles.modalSectionTitle}>
+                    Motif de consultation
                   </Text>
-                  <Text style={styles.summaryLineMuted}>
-                    {chosenDate
-                      ? new Date(
-                          cursor.getFullYear(),
-                          cursor.getMonth(),
-                          chosenDate,
-                        ).toLocaleDateString("fr-FR", { dateStyle: "long" })
-                      : ""}
+                  <TextInput
+                    value={reason}
+                    onChangeText={setReason}
+                    placeholder="Ex. Suivi tension, douleurs, contr�le"
+                    placeholderTextColor={COLORS.muted}
+                    multiline
+                    style={styles.reasonInput}
+                  />
+
+                  <View style={styles.summaryBox}>
+                    <Text style={styles.summaryLine}>
+                      Dr. {selectedDoctor?.lastName} �{" "}
+                      {selectedDoctor?.specialty}
+                    </Text>
+                    <Text style={styles.summaryLineMuted}>
+                      {chosenDate
+                        ? new Date(
+                            cursor.getFullYear(),
+                            cursor.getMonth(),
+                            chosenDate,
+                          ).toLocaleDateString("fr-FR", { dateStyle: "long" })
+                        : ""}
+                      {" � "}
+                      {chosenSlot}
+                    </Text>
+                  </View>
+
+                  <View style={styles.modalActionsRow}>
+                    <TouchableOpacity
+                      style={styles.ghostBtn}
+                      onPress={() => setStep(2)}
+                    >
+                      <Text style={styles.ghostBtnText}>Pr�c�dent</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.primaryBtn}
+                      onPress={submitNew}
+                    >
+                      <Text style={styles.primaryBtnText}>Confirmer</Text>
+                    </TouchableOpacity>
+                  </View>
+                </>
+              )}
+            </View>
+          </View>
+        </Modal>
+
+        <Modal
+          visible={rescheduleOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setRescheduleOpen(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCardSmall}>
+              <Text style={styles.modalTitle}>Reprogrammer le rendez-vous</Text>
+
+              {rescheduleRdv && (
+                <View style={styles.rescheduleInfo}>
+                  <Text style={styles.rescheduleDoctor}>
+                    Dr. {getDoctor(rescheduleRdv.doctorId).lastName}
+                  </Text>
+                  <Text style={styles.rescheduleReason}>
+                    {rescheduleRdv.reason}
+                  </Text>
+                  <Text style={styles.rescheduleCurrent}>
+                    Actuel:{" "}
+                    {new Date(rescheduleRdv.date).toLocaleDateString("fr-FR", {
+                      dateStyle: "medium",
+                    })}
                     {" � "}
-                    {chosenSlot}
+                    {new Date(rescheduleRdv.date).toLocaleTimeString("fr-FR", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </Text>
                 </View>
+              )}
 
-                <View style={styles.modalActionsRow}>
+              <Text style={styles.modalSectionTitle}>Nouveau cr�neau</Text>
+              <View style={styles.slotsGrid}>
+                {SLOTS.map((slot) => (
                   <TouchableOpacity
-                    style={styles.ghostBtn}
-                    onPress={() => setStep(2)}
-                  >
-                    <Text style={styles.ghostBtnText}>Pr�c�dent</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.primaryBtn}
-                    onPress={submitNew}
-                  >
-                    <Text style={styles.primaryBtnText}>Confirmer</Text>
-                  </TouchableOpacity>
-                </View>
-              </>
-            )}
-          </View>
-        </View>
-      </Modal>
-
-      <Modal
-        visible={rescheduleOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setRescheduleOpen(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCardSmall}>
-            <Text style={styles.modalTitle}>Reprogrammer le rendez-vous</Text>
-
-            {rescheduleRdv && (
-              <View style={styles.rescheduleInfo}>
-                <Text style={styles.rescheduleDoctor}>
-                  Dr. {getDoctor(rescheduleRdv.doctorId).lastName}
-                </Text>
-                <Text style={styles.rescheduleReason}>
-                  {rescheduleRdv.reason}
-                </Text>
-                <Text style={styles.rescheduleCurrent}>
-                  Actuel:{" "}
-                  {new Date(rescheduleRdv.date).toLocaleDateString("fr-FR", {
-                    dateStyle: "medium",
-                  })}
-                  {" � "}
-                  {new Date(rescheduleRdv.date).toLocaleTimeString("fr-FR", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </Text>
-              </View>
-            )}
-
-            <Text style={styles.modalSectionTitle}>Nouveau cr�neau</Text>
-            <View style={styles.slotsGrid}>
-              {SLOTS.map((slot) => (
-                <TouchableOpacity
-                  key={`res-${slot}`}
-                  style={[
-                    styles.slotBtn,
-                    newSlot === slot && styles.slotBtnActive,
-                  ]}
-                  onPress={() => setNewSlot(slot)}
-                >
-                  <Text
+                    key={`res-${slot}`}
                     style={[
-                      styles.slotText,
-                      newSlot === slot && styles.slotTextActive,
+                      styles.slotBtn,
+                      newSlot === slot && styles.slotBtnActive,
                     ]}
+                    onPress={() => setNewSlot(slot)}
                   >
-                    {slot}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.slotText,
+                        newSlot === slot && styles.slotTextActive,
+                      ]}
+                    >
+                      {slot}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <View style={styles.modalActionsRow}>
+                <TouchableOpacity
+                  style={styles.ghostBtn}
+                  onPress={() => {
+                    setRescheduleOpen(false);
+                    setRescheduleRdv(null);
+                    setNewSlot(null);
+                  }}
+                >
+                  <Text style={styles.ghostBtnText}>Annuler</Text>
                 </TouchableOpacity>
-              ))}
-            </View>
 
-            <View style={styles.modalActionsRow}>
-              <TouchableOpacity
-                style={styles.ghostBtn}
-                onPress={() => {
-                  setRescheduleOpen(false);
-                  setRescheduleRdv(null);
-                  setNewSlot(null);
-                }}
-              >
-                <Text style={styles.ghostBtnText}>Annuler</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.primaryBtn, !newSlot && styles.btnDisabled]}
-                onPress={confirmReschedule}
-                disabled={!newSlot}
-              >
-                <Text style={styles.primaryBtnText}>Confirmer</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.primaryBtn, !newSlot && styles.btnDisabled]}
+                  onPress={confirmReschedule}
+                  disabled={!newSlot}
+                >
+                  <Text style={styles.primaryBtnText}>Confirmer</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      </Modal>
+        </Modal>
+      </ScrollView>
     </SafeScreen>
   );
 }
@@ -914,6 +940,16 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.bg,
+  },
+  screenScroll: {
+    flex: 1,
+    alignSelf: "stretch",
+  },
+  screenContent: {
+    padding: 14,
+    paddingBottom: 28,
+    gap: 12,
+    alignItems: "stretch",
   },
   content: {
     padding: 14,

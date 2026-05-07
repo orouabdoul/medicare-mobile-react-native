@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useMemo } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeScreen } from "../../../components/SafeScreen";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 
@@ -253,7 +253,7 @@ export default function PatientDashboardScreen() {
       icon: "calendar-plus",
       toneBg: "#E9F8F1",
       toneText: COLORS.SECONDARY,
-      onPress: () => Alert.alert("Bientot disponible", "Module RDV en cours."),
+      onPress: () => navigation.navigate("Appointment"),
     },
     {
       key: "messages",
@@ -269,8 +269,7 @@ export default function PatientDashboardScreen() {
       icon: "credit-card-outline",
       toneBg: "#FFF4E6",
       toneText: COLORS.ACCENT,
-      onPress: () =>
-        Alert.alert("Bientot disponible", "Module paiements en cours."),
+      onPress: () => navigation.navigate("Paiements"),
     },
   ];
 
@@ -428,9 +427,7 @@ export default function PatientDashboardScreen() {
             <View style={styles.sectionHead}>
               <Text style={styles.sectionTitle}>A venir</Text>
               <TouchableOpacity
-                onPress={() =>
-                  Alert.alert("Bientot disponible", "Module RDV en cours.")
-                }
+                onPress={() => navigation.navigate("Appointment")}
               >
                 <Text style={styles.sectionLink}>Tout voir</Text>
               </TouchableOpacity>

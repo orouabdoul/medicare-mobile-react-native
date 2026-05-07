@@ -3,8 +3,11 @@ import {
   createBottomTabNavigator,
   type BottomTabBarProps,
 } from "@react-navigation/bottom-tabs";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useMemo, useRef, useState } from "react";
 import {
+  Alert,
   Modal,
   Pressable,
   ScrollView,
@@ -220,6 +223,7 @@ function MobileDrawer({
   onClose: () => void;
   navigationRef: React.RefObject<any>;
 }) {
+  const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const routeTargets: Record<string, string> = {
     Home: "Home",
     Dossier: "Dossier",
@@ -309,7 +313,22 @@ function MobileDrawer({
             ))}
           </ScrollView>
 
-          <TouchableOpacity style={styles.logoutBtn} onPress={onClose}>
+          <TouchableOpacity
+            style={styles.logoutBtn}
+            onPress={() => {
+              Alert.alert("Déconnexion", "Voulez-vous vous déconnecter ?", [
+                { text: "Annuler", style: "cancel" },
+                {
+                  text: "Se déconnecter",
+                  style: "destructive",
+                  onPress: () => {
+                    onClose();
+                    navigation.navigate("Auth", { screen: "Login" });
+                  },
+                },
+              ]);
+            }}
+          >
             <MaterialCommunityIcons
               name="logout"
               size={18}
