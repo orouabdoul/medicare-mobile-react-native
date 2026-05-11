@@ -1,18 +1,18 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
@@ -34,15 +34,15 @@ const COLORS = {
 const DEMO_PASSWORD = "demo";
 
 export default function LoginScreen() {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const { contentWidth, horizontalPadding, isTablet } = useResponsiveLayout();
 
   const [email, setEmail] = useState("patient@demo");
   const [password, setPassword] = useState(DEMO_PASSWORD);
 
   const destination = useMemo(() => {
-    if (email.toLowerCase().includes("medecin")) return "Medecin";
-    return "Patient";
+    if (email.toLowerCase().includes("medecin")) return "/medecin" as const;
+    return "/patient" as const;
   }, [email]);
 
   const submit = () => {
@@ -60,7 +60,7 @@ export default function LoginScreen() {
     }
 
     Alert.alert("Connexion réussie", "Bienvenue sur MediCare BJ.");
-    navigation.getParent()?.replace(destination);
+    router.replace(destination as any);
   };
 
   const fillDemo = (role: Role) => {
@@ -152,7 +152,7 @@ export default function LoginScreen() {
               Pas encore de compte ?{" "}
               <Text
                 style={styles.registerLink}
-                onPress={() => navigation.navigate("Register")}
+                onPress={() => router.push("/auth/register_screen")}
               >
                 S&#39;inscrire
               </Text>

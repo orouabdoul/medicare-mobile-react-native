@@ -402,14 +402,15 @@ const styles = StyleSheet.create({
   },
 
   kpiGrid: {
+    width: "100%",
     marginBottom: 18,
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
+    justifyContent: "flex-start",
+    gap: 8,
   },
   kpiCard: {
-    minWidth: "48%",
-    flexGrow: 1,
+    width: "48.5%",
     borderRadius: 18,
     borderWidth: 1,
     borderColor: COLORS.border,

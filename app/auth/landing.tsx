@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useNavigation } from "@react-navigation/native";
 import * as Linking from "expo-linking";
+import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
     Alert,
@@ -16,7 +16,6 @@ import {
     View,
 } from "react-native";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
-
 
 type Slide = {
   image: string;
@@ -173,7 +172,7 @@ const STATS = [
 ];
 
 export default function LandingScreen() {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const { contentWidth, horizontalPadding } = useResponsiveLayout();
 
   const scrollRef = useRef<ScrollView>(null);
@@ -283,11 +282,11 @@ export default function LandingScreen() {
             <View style={styles.headerActions}>
               <SmallGhostButton
                 label="Connexion"
-                onPress={() => navigation.navigate("Login")}
+                onPress={() => router.push("/auth/login_screen")}
               />
               <SmallPrimaryButton
                 label="S'inscrire"
-                onPress={() => navigation.navigate("Register")}
+                onPress={() => router.push("/auth/register_screen")}
               />
             </View>
           </View>
@@ -340,7 +339,7 @@ export default function LandingScreen() {
                         <View style={styles.slideActions}>
                           <TouchableOpacity
                             style={styles.heroPrimaryBtn}
-                            onPress={() => navigation.navigate("Register")}
+                            onPress={() => router.push("/auth/register_screen")}
                           >
                             <Text style={styles.heroPrimaryText}>
                               {slide.cta}

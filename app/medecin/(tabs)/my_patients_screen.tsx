@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import React, { useMemo, useState } from "react";
 import {
   FlatList,
@@ -7,14 +8,15 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { UserAvatar } from "../../../components/UserAvatar";
 import { SafeScreen } from "../../../components/SafeScreen";
+import { UserAvatar } from "../../../components/UserAvatar";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 import { CONSULTATIONS, PATIENTS, calcAge } from "../../../src/data/mock";
 
 const DOCTOR_ID = "d1";
 
 export default function MesPatients() {
+  const navigation = useNavigation<any>();
   const { contentWidth, horizontalPadding } = useResponsiveLayout();
   const [query, setQuery] = useState("");
 
@@ -36,7 +38,7 @@ export default function MesPatients() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return myPatients;
-    return myPatients.filter((p) =>
+    return myPatients.filter((p: { firstName: any; lastName: any }) =>
       `${p.firstName} ${p.lastName}`.toLowerCase().includes(q),
     );
   }, [query, myPatients]);
@@ -71,7 +73,15 @@ export default function MesPatients() {
           </View>
 
           <View style={styles.actionsRow}>
-            <TouchableOpacity style={styles.linkBtn} onPress={() => {}}>
+            <TouchableOpacity
+              style={styles.linkBtn}
+              activeOpacity={0.75}
+              onPress={() =>
+                navigation.navigate("PatientFile", {
+                  patientId: item.id,
+                })
+              }
+            >
               <Text style={styles.linkText}>Dossier →</Text>
             </TouchableOpacity>
           </View>

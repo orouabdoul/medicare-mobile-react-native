@@ -1,4 +1,4 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import {
     StatusBar,
@@ -8,20 +8,15 @@ import {
     View,
 } from "react-native";
 
-
 export default function NotFoundScreen() {
-  const navigation = useNavigation<any>();
-  const route = useRoute();
+  const router = useRouter();
 
   useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      route.name,
-    );
-  }, [route.name]);
+    console.error("404 Error: User attempted to access non-existent route");
+  }, []);
 
   const goHome = () => {
-    navigation.navigate("Login");
+    router.replace("/auth/login_screen");
   };
 
   return (

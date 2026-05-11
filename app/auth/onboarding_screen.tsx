@@ -1,20 +1,20 @@
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import React, { useRef } from "react";
 import {
-  FlatList,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
+    FlatList,
+    StatusBar,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    useWindowDimensions,
+    View,
 } from "react-native";
 import Animated, {
-  Extrapolate,
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
+    Extrapolate,
+    interpolate,
+    useAnimatedScrollHandler,
+    useAnimatedStyle,
+    useSharedValue,
 } from "react-native-reanimated";
 
 const COLORS = {
@@ -50,7 +50,7 @@ const slides = [
 ];
 
 export default function OnboardingScreen() {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const flatListRef = useRef<FlatList>(null);
   const scrollX = useSharedValue(0);
   const { width } = useWindowDimensions();
@@ -66,12 +66,12 @@ export default function OnboardingScreen() {
     if (index < slides.length - 1) {
       flatListRef.current?.scrollToIndex({ index: index + 1 });
     } else {
-      navigation.replace("Login");
+      router.replace("/auth/login_screen");
     }
   };
 
   const handleSkip = () => {
-    navigation.replace("Login");
+    router.replace("/auth/login_screen");
   };
 
   const renderItem = ({ item, index }: any) => (

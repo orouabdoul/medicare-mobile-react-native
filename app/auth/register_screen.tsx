@@ -1,18 +1,18 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Alert,
-  Animated,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    Animated,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
 
@@ -55,7 +55,7 @@ const COLORS = {
 const TOTAL_STEPS = STEPS.length;
 
 export default function RegisterScreen() {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const { contentWidth, horizontalPadding, isTablet } = useResponsiveLayout();
 
   const [step, setStep] = useState(1);
@@ -117,7 +117,7 @@ export default function RegisterScreen() {
     Alert.alert("Compte créé avec succès", "Bienvenue sur MediCare BJ.", [
       {
         text: "Continuer",
-        onPress: () => navigation.getParent()?.replace("Patient"),
+        onPress: () => router.replace("/patient" as any),
       },
     ]);
   };
@@ -355,7 +355,7 @@ export default function RegisterScreen() {
               ) : (
                 <TouchableOpacity
                   style={[styles.btn, styles.btnGhost]}
-                  onPress={() => navigation.navigate("Login")}
+                  onPress={() => router.push("/auth/login_screen")}
                   activeOpacity={0.85}
                 >
                   <Text style={styles.btnGhostText}>Deja un compte ?</Text>
@@ -396,7 +396,7 @@ export default function RegisterScreen() {
             Vous etes Medecin ?{" "}
             <Text
               style={styles.footerLink}
-              onPress={() => navigation.navigate("RegisterPro")}
+              onPress={() => router.push("/auth/register_pro_screen")}
             >
               Inscription Medecin / Technicien
             </Text>

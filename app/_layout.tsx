@@ -1,20 +1,30 @@
-// src/navigation/AppNavigator.tsx
-
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Stack } from "expo-router";
 import React from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import AuthNavigator from "./auth/_layout";
-import MedecinNavigator from "./medecin/(tabs)/_layout_medecin";
-import PatientNavigator from "./patient/(tabs)/_layout_patient";
-
-const Stack = createNativeStackNavigator();
-
-export default function AppNavigator() {
+export default function RootLayout() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Auth" component={AuthNavigator} />
-      <Stack.Screen name="Patient" component={PatientNavigator} />
-      <Stack.Screen name="Medecin" component={MedecinNavigator} />
-    </Stack.Navigator>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen
+          name="auth"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="medecin"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="patient"
+          options={{
+            headerShown: false,
+          }}
+        />
+      </Stack>
+    </GestureHandlerRootView>
   );
 }

@@ -1,18 +1,18 @@
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import React, { useEffect } from "react";
 import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
+    StatusBar,
+    StyleSheet,
+    Text,
+    useWindowDimensions,
+    View,
 } from "react-native";
 
 import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
+    useAnimatedStyle,
+    useSharedValue,
+    withRepeat,
+    withTiming,
 } from "react-native-reanimated";
 
 const COLORS = {
@@ -22,7 +22,7 @@ const COLORS = {
 };
 
 const SplashScreen = () => {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
   const opacity = useSharedValue(0);
@@ -44,11 +44,11 @@ const SplashScreen = () => {
 
     const timer = setTimeout(() => {
       console.log("Redirecting..."); // 🔍 DEBUG
-      navigation.replace("Onboarding");
+      router.replace("/auth/landing");
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [loaderOpacity, navigation, opacity, scale]);
+  }, [loaderOpacity, opacity, scale, router]);
 
   const animatedLogoStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,

@@ -1,20 +1,21 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import {
-  createBottomTabNavigator,
-  type BottomTabBarProps,
+    createBottomTabNavigator,
+    type BottomTabBarProps,
+    type BottomTabNavigationOptions,
 } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useMemo, useRef, useState } from "react";
 import {
-  Alert,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -72,7 +73,10 @@ export default function PatientLayout() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.root}>
         <Tab.Navigator
-          screenOptions={({ route, navigation }) => {
+          screenOptions={({
+            route,
+            navigation,
+          }): BottomTabNavigationOptions => {
             tabNavigationRef.current = navigation;
 
             return {

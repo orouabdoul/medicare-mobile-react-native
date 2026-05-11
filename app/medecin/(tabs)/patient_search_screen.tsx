@@ -2,15 +2,15 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useMemo, useState } from "react";
 import {
-  Alert,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 import { PATIENTS, calcAge } from "../../../src/data/mock";
@@ -56,8 +56,7 @@ export default function RecherchePatient() {
   }, [query]);
 
   const handleAccessFile = (patientId: string) => {
-    // Navigate to patient file screen
-    navigation.navigate("Patients"); // TODO: replace with patient detail screen when available
+    navigation.navigate("PatientFile", { patientId });
   };
 
   const handleScanQR = () => {

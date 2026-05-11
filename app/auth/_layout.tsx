@@ -1,24 +1,45 @@
-// src/navigation/AuthNavigator.tsx
-
-
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Stack } from "expo-router";
 import React from "react";
-import LoginScreen from "./login_screen";
-import OnboardingScreen from "./onboarding_screen";
-import RegisterProScreen from "./register_pro_screen";
-import RegisterScreen from "./register_screen";
-import SplashScreen from "./splash_screen";
 
-const Stack = createNativeStackNavigator();
-
-export default function AuthNavigator() {
+export default function AuthLayout() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Splash" component={SplashScreen} />
-      <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-      <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="Register" component={RegisterScreen} />
-      <Stack.Screen name="RegisterPro" component={RegisterProScreen} />
-    </Stack.Navigator>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen
+        name="splash_screen"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="landing"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="onboarding_screen"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="login_screen"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="register_screen"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="register_pro_screen"
+        options={{
+          headerShown: false,
+        }}
+      />
+    </Stack>
   );
 }

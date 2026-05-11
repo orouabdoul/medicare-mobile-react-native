@@ -2,7 +2,9 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import {
   createBottomTabNavigator,
   type BottomTabBarProps,
+  type BottomTabNavigationOptions,
 } from "@react-navigation/bottom-tabs";
+import { useNavigation } from "@react-navigation/native";
 import React, { useMemo, useState } from "react";
 import {
   Modal,
@@ -13,17 +15,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MedecinDashboard from "./dashboard_screen";
-import MesPatients from "./my_patients_screen";
-import MonAgenda from "./my_agenda_screen";
+import JournalActivite from "./journal_activite_screen";
 import MedecinMessagerie from "./messenger_screen";
+import MonAgenda from "./my_agenda_screen";
+import MesPatients from "./my_patients_screen";
 import NouvelleConsultation from "./new_consultation_screen";
 import NouvellePrescription from "./new_prescription_screen";
-import JournalActivite from "./journal_activite_screen";
-import MedecinProfil from "./profil_screen";
+import DossierPatient from "./patient_file_screen";
 import RecherchePatient from "./patient_search_screen";
+import MedecinProfil from "./profil_screen";
 
 const Tab = createBottomTabNavigator();
 
@@ -116,21 +118,29 @@ const UNREAD_MESSAGES = 2;
 
 export default function MedecinLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const tabNavigationRef = React.useRef<any>(null);
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.root}>
         <Tab.Navigator
-          screenOptions={({ route, navigation }) => ({
-            header: () => (
-              <TopBar
-                routeName={route.name}
-                onOpenMenu={() => setMobileOpen(true)}
-                onOpenMessages={() => navigation.navigate("Messagerie")}
-                onOpenProfile={() => navigation.navigate("Profil")}
-              />
-            ),
-          })}
+          screenOptions={({
+            route,
+            navigation,
+          }): BottomTabNavigationOptions => {
+            tabNavigationRef.current = navigation;
+
+            return {
+              header: () => (
+                <TopBar
+                  routeName={route.name}
+                  onOpenMenu={() => setMobileOpen(true)}
+                  onOpenMessages={() => navigation.navigate("Messagerie")}
+                  onOpenProfile={() => navigation.navigate("Profil")}
+                />
+              ),
+            };
+          }}
           tabBar={(props) => <MedecinBottomTabs {...props} />}
         >
           <Tab.Screen
@@ -178,9 +188,18 @@ export default function MedecinLayout() {
             component={MedecinProfil}
             options={{ title: "Profil" }}
           />
+          <Tab.Screen
+            name="PatientFile"
+            component={DossierPatient}
+            options={{ title: "Dossier patient", tabBarButton: () => null }}
+          />
         </Tab.Navigator>
 
-        <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
+        <MobileDrawer
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          navigationRef={tabNavigationRef}
+        />
       </View>
     </SafeAreaView>
   );
@@ -256,11 +275,19 @@ function TopBar({
 function MobileDrawer({
   open,
   onClose,
+  navigationRef,
 }: {
   open: boolean;
   onClose: () => void;
+  navigationRef: React.RefObject<any>;
 }) {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
+
+  const handleLogout = () => {
+    onClose();
+    navigation.navigate("Auth", { screen: "Login" });
+  };
+
   return (
     <Modal
       visible={open}
@@ -306,8 +333,10 @@ function MobileDrawer({
                 style={styles.drawerItem}
                 onPress={() => {
                   if (item.tab) {
-                    // navigate to tab and close drawer
-                    (navigation as any).navigate(item.tab);
+                    const tabNav = navigationRef.current;
+                    if (typeof tabNav?.navigate === "function") {
+                      tabNav.navigate(item.tab);
+                    }
                   }
                   onClose();
                 }}
@@ -324,7 +353,7 @@ function MobileDrawer({
             ))}
           </ScrollView>
 
-          <TouchableOpacity style={styles.logoutBtn} onPress={onClose}>
+          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
             <MaterialCommunityIcons
               name="logout"
               size={18}

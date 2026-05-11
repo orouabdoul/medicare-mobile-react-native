@@ -1,14 +1,14 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import React, { useState } from "react";
 import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 import { PATIENTS } from "../../../src/data/mock";
@@ -129,9 +129,12 @@ function DropdownPicker({
 
 export default function NouvellePrescription() {
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const { contentWidth, horizontalPadding } = useResponsiveLayout();
 
-  const [selectedPatient, setSelectedPatient] = useState(PATIENTS[0].id);
+  const [selectedPatient, setSelectedPatient] = useState(
+    route.params?.patientId ?? PATIENTS[0].id,
+  );
   const [meds, setMeds] = useState<Med[]>([]);
   const [instructions, setInstructions] = useState("");
   const [newMed, setNewMed] = useState<Omit<Med, "id">>({

@@ -1,20 +1,20 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert,
-  Animated,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    Animated,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    Switch,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
 
@@ -81,7 +81,7 @@ const COLORS = {
 const TOTAL_STEPS = STEPS.length;
 
 export default function RegisterProScreen() {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const { contentWidth, horizontalPadding, isTablet } = useResponsiveLayout();
 
   const [step, setStep] = useState(1);
@@ -162,7 +162,7 @@ export default function RegisterProScreen() {
     Alert.alert(
       "Inscription soumise",
       "Votre dossier est en cours de validation par l'equipe MediCare BJ.",
-      [{ text: "OK", onPress: () => navigation.navigate("Login") }],
+      [{ text: "OK", onPress: () => router.replace("/auth/login_screen") }],
     );
   };
 
@@ -435,7 +435,7 @@ export default function RegisterProScreen() {
               ) : (
                 <TouchableOpacity
                   style={[styles.btn, styles.btnGhost]}
-                  onPress={() => navigation.navigate("Login")}
+                  onPress={() => router.push("/auth/login_screen")}
                   activeOpacity={0.85}
                 >
                   <Text style={styles.btnGhostText}>Deja un compte ?</Text>
@@ -476,7 +476,7 @@ export default function RegisterProScreen() {
             Vous etes patient ?{" "}
             <Text
               style={styles.footerLink}
-              onPress={() => navigation.navigate("Register")}
+              onPress={() => router.push("/auth/register_screen")}
             >
               Inscription patient
             </Text>

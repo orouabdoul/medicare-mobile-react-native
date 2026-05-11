@@ -1,7 +1,6 @@
 import { Search, Send } from "lucide-react-native";
 import React, { useRef, useState } from "react";
 import {
-  FlatList,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -19,7 +18,7 @@ import { CONVERSATIONS, PATIENTS } from "../../../src/data/mock";
 const DOCTOR_ID = "d1";
 
 export default function MedecinMessagerie() {
-  const { contentWidth, horizontalPadding } = useResponsiveLayout();
+  const { contentWidth } = useResponsiveLayout();
   // Map conversations to include patientId like the web mock
   const initialConvs = CONVERSATIONS.map((conv) => ({
     ...conv,
@@ -102,12 +101,12 @@ export default function MedecinMessagerie() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.screen}
       >
-        <View
-          style={{
-            paddingHorizontal: horizontalPadding,
-            alignItems: "center",
-            paddingBottom: 12,
-          }}
+        <ScrollView
+          style={styles.pageScroll}
+          contentContainerStyle={styles.pageContent}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
         >
           <View style={{ width: contentWidth, maxWidth: 1040 }}>
             <Text style={styles.headerTitle}>Messagerie</Text>
@@ -123,7 +122,14 @@ export default function MedecinMessagerie() {
                   : styles.containerColumn,
               ]}
             >
-              <View style={styles.listPane}>
+              <View
+                style={[
+                  styles.listPane,
+                  contentWidth > 720
+                    ? styles.listPaneDesktop
+                    : styles.listPaneMobile,
+                ]}
+              >
                 <View style={styles.searchRow}>
                   <Search color="#8A9BB0" size={18} />
                   <TextInput
@@ -132,12 +138,17 @@ export default function MedecinMessagerie() {
                   />
                 </View>
 
-                <FlatList
-                  data={convs}
-                  renderItem={renderConversation}
-                  keyExtractor={(i) => i.id}
+                <ScrollView
                   style={styles.convList}
-                />
+                  contentContainerStyle={{}}
+                  showsVerticalScrollIndicator={false}
+                >
+                  {convs.map((c) => (
+                    <React.Fragment key={c.id}>
+                      {renderConversation({ item: c })}
+                    </React.Fragment>
+                  ))}
+                </ScrollView>
               </View>
 
               <View style={styles.chatPane}>
@@ -160,6 +171,7 @@ export default function MedecinMessagerie() {
                   ref={scrollRef}
                   style={styles.messages}
                   contentContainerStyle={{ padding: 12 }}
+                  nestedScrollEnabled
                 >
                   {current.messages.map((m) => {
                     const mine = m.from === DOCTOR_ID;
@@ -222,7 +234,7 @@ export default function MedecinMessagerie() {
               </View>
             </View>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeScreen>
   );
@@ -230,6 +242,12 @@ export default function MedecinMessagerie() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#F7F9FC" },
+  pageScroll: { flex: 1, alignSelf: "stretch" },
+  pageContent: {
+    paddingHorizontal: 16,
+    alignItems: "center",
+    paddingBottom: 12,
+  },
   headerTitle: {
     fontSize: 22,
     fontWeight: "800",
@@ -237,17 +255,34 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   headerSubtitle: { color: "#8A9BB0", marginBottom: 12 },
-  container: { backgroundColor: "transparent", width: "100%", minHeight: 520 },
-  containerRow: { flexDirection: "row", gap: 12 },
-  containerColumn: { flexDirection: "column" },
+  container: {
+    backgroundColor: "transparent",
+    width: "100%",
+    alignSelf: "stretch",
+    minHeight: 520,
+  },
+  containerRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 12,
+  },
+  containerColumn: {
+    flexDirection: "column",
+    gap: 12,
+  },
 
   listPane: {
-    width: 320,
     backgroundColor: "#fff",
     borderRadius: 12,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "#E8EDF2",
+  },
+  listPaneDesktop: {
+    width: 320,
+  },
+  listPaneMobile: {
+    width: "100%",
   },
   searchRow: {
     flexDirection: "row",
@@ -288,7 +323,6 @@ const styles = StyleSheet.create({
 
   chatPane: {
     flex: 1,
-    marginLeft: 12,
     backgroundColor: "#fff",
     borderRadius: 12,
     overflow: "hidden",
