@@ -3,18 +3,19 @@ import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-    Alert,
-    Animated,
-    ImageBackground,
-    Pressable,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Animated,
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
 
 type Slide = {
@@ -245,7 +246,7 @@ export default function LandingScreen() {
   };
 
   return (
-    <View style={styles.page}>
+    <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
       <StatusBar barStyle="dark-content" />
 
       <ScrollView
@@ -431,12 +432,13 @@ export default function LandingScreen() {
           </View>
 
           <Animated.View
-            onLayout={(e) =>
+            onLayout={(e) => {
+              const y = e?.nativeEvent?.layout?.y ?? 0;
               setSectionY((prev) => ({
                 ...prev,
-                features: e.nativeEvent.layout.y,
-              }))
-            }
+                features: y,
+              }));
+            }}
             style={{ opacity: sectionAnim }}
           >
             <SectionHeader
@@ -466,12 +468,13 @@ export default function LandingScreen() {
           </View>
 
           <View
-            onLayout={(e) =>
+            onLayout={(e) => {
+              const y = e?.nativeEvent?.layout?.y ?? 0;
               setSectionY((prev) => ({
                 ...prev,
-                audience: e.nativeEvent.layout.y,
-              }))
-            }
+                audience: y,
+              }));
+            }}
           >
             <SectionHeader
               chip="Pour qui"
@@ -487,12 +490,13 @@ export default function LandingScreen() {
 
           <View
             style={styles.statsSection}
-            onLayout={(e) =>
+            onLayout={(e) => {
+              const y = e?.nativeEvent?.layout?.y ?? 0;
               setSectionY((prev) => ({
                 ...prev,
-                stats: e.nativeEvent.layout.y,
-              }))
-            }
+                stats: y,
+              }));
+            }}
           >
             <SectionHeader
               chip="Chiffres cles"
@@ -522,12 +526,13 @@ export default function LandingScreen() {
           </View>
 
           <View
-            onLayout={(e) =>
+            onLayout={(e) => {
+              const y = e?.nativeEvent?.layout?.y ?? 0;
               setSectionY((prev) => ({
                 ...prev,
-                contact: e.nativeEvent.layout.y,
-              }))
-            }
+                contact: y,
+              }));
+            }}
           >
             <SectionHeader
               chip="Contactez-nous"
@@ -601,7 +606,7 @@ export default function LandingScreen() {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -861,6 +866,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 12,
   },
+
   heroWrap: {
     marginTop: 14,
     borderRadius: 18,
@@ -883,6 +889,7 @@ const styles = StyleSheet.create({
     minHeight: 220,
     justifyContent: "flex-end",
   },
+
   badge: {
     alignSelf: "flex-start",
     paddingHorizontal: 10,
@@ -894,33 +901,39 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 10,
   },
+
   slideTitle: {
     color: COLORS.WHITE,
     fontWeight: "800",
     fontSize: 30,
     lineHeight: 35,
   },
+
   slideSubtitle: {
     color: "rgba(255,255,255,0.92)",
     marginTop: 8,
     fontSize: 15,
     lineHeight: 22,
   },
+
   slideActions: {
     marginTop: 14,
     gap: 10,
   },
+
   heroPrimaryBtn: {
     backgroundColor: COLORS.BLUE_600,
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: "center",
   },
+
   heroPrimaryText: {
     color: COLORS.WHITE,
     fontWeight: "700",
     fontSize: 14,
   },
+
   heroOutlineBtn: {
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.45)",
@@ -931,11 +944,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
   },
+
   heroOutlineText: {
     color: COLORS.WHITE,
     fontWeight: "700",
     fontSize: 14,
   },
+
   carouselControls: {
     position: "absolute",
     top: "45%",
@@ -944,6 +959,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
+
   circleBtn: {
     width: 36,
     height: 36,
@@ -952,6 +968,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   dotsRow: {
     position: "absolute",
     bottom: 8,
@@ -961,27 +978,39 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 8,
   },
+
   dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
     backgroundColor: "rgba(255,255,255,0.38)",
   },
+
   dotActive: {
     width: 22,
     backgroundColor: COLORS.WHITE,
   },
+
+  /* =========================
+     🔥 QUICK GRID (2 colonnes)
+  ========================== */
   quickGrid: {
     marginTop: 14,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
     gap: 10,
   },
+
   quickCard: {
+    width: "48%",
     backgroundColor: COLORS.WHITE,
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
     borderColor: COLORS.BORDER,
   },
+
   quickIcon: {
     width: 34,
     height: 34,
@@ -991,48 +1020,58 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 8,
   },
+
   quickTitle: {
     color: COLORS.TEXT,
     fontWeight: "700",
     fontSize: 15,
   },
+
   quickDesc: {
     color: COLORS.MUTED,
     marginTop: 4,
     fontSize: 12,
   },
+
   sectionHeader: {
     marginTop: 22,
     marginBottom: 12,
     alignItems: "center",
     gap: 7,
   },
+
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
     backgroundColor: COLORS.BLUE_100,
   },
+
   chipDark: {
     backgroundColor: "rgba(255,255,255,0.12)",
   },
+
   chipText: {
     color: COLORS.BLUE_700,
     fontWeight: "700",
     fontSize: 12,
   },
+
   chipTextDark: {
     color: COLORS.WHITE,
   },
+
   sectionTitle: {
     color: COLORS.BLUE_900,
     fontWeight: "800",
     textAlign: "center",
     fontSize: 24,
   },
+
   sectionTitleDark: {
     color: COLORS.WHITE,
   },
+
   sectionSubtitle: {
     color: COLORS.MUTED,
     textAlign: "center",
@@ -1040,19 +1079,31 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     maxWidth: 520,
   },
+
   sectionSubtitleDark: {
     color: "rgba(255,255,255,0.85)",
   },
+
+  /* =========================
+     🔥 FEATURES + SERVICES GRID
+     (2 cartes par ligne)
+  ========================== */
   grid2: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
     gap: 12,
   },
+
   infoCard: {
+    width: "48%",
     backgroundColor: COLORS.WHITE,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: COLORS.BORDER,
     padding: 14,
   },
+
   infoIconWrap: {
     width: 40,
     height: 40,
@@ -1061,30 +1112,36 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 10,
   },
+
   infoTitle: {
     color: COLORS.BLUE_900,
     fontWeight: "700",
     fontSize: 16,
   },
+
   infoDesc: {
     color: COLORS.MUTED,
     marginTop: 5,
     fontSize: 13,
     lineHeight: 19,
   },
+
   darkSection: {
     backgroundColor: COLORS.BLUE_800,
     borderRadius: 18,
     marginTop: 22,
     padding: 12,
   },
+
   serviceCard: {
+    width: "48%",
     backgroundColor: "rgba(255,255,255,0.09)",
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
   },
+
   serviceIcon: {
     width: 46,
     height: 46,
@@ -1093,28 +1150,34 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 10,
   },
+
   serviceTitle: {
     color: COLORS.WHITE,
     fontWeight: "700",
     fontSize: 16,
   },
+
   serviceDesc: {
     color: "rgba(255,255,255,0.85)",
     marginTop: 6,
     fontSize: 13,
     lineHeight: 19,
   },
+
   learnMoreRow: {
     marginTop: 10,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
+
   learnMore: {
     color: COLORS.WHITE,
     fontSize: 12,
     fontWeight: "700",
   },
+
+  /* ===== reste inchangé ===== */
   audienceCard: {
     backgroundColor: COLORS.WHITE,
     borderWidth: 1,
@@ -1122,17 +1185,20 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     overflow: "hidden",
   },
+
   audienceTop: {
     padding: 14,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
+
   audienceTitle: {
     color: COLORS.WHITE,
     fontSize: 18,
     fontWeight: "800",
   },
+
   audienceDesc: {
     color: COLORS.MUTED,
     padding: 14,
@@ -1140,16 +1206,19 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
   },
+
   statsSection: {
     backgroundColor: COLORS.BLUE_700,
     marginTop: 22,
     borderRadius: 18,
     padding: 12,
   },
+
   statCard: {
     alignItems: "center",
     paddingVertical: 8,
   },
+
   statIconWrap: {
     width: 48,
     height: 48,
@@ -1159,17 +1228,20 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 8,
   },
+
   statValue: {
     color: COLORS.WHITE,
     fontWeight: "800",
     fontSize: 30,
   },
+
   statLabel: {
     color: "rgba(255,255,255,0.88)",
     fontSize: 13,
     textAlign: "center",
     marginTop: 2,
   },
+
   contactCard: {
     backgroundColor: COLORS.WHITE,
     borderWidth: 1,
@@ -1178,12 +1250,14 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 10,
   },
+
   contactTitle: {
     color: COLORS.BLUE_900,
     fontWeight: "800",
     fontSize: 20,
     marginBottom: 4,
   },
+
   input: {
     borderWidth: 1,
     borderColor: COLORS.BORDER,
@@ -1193,9 +1267,11 @@ const styles = StyleSheet.create({
     color: COLORS.TEXT,
     backgroundColor: "#FCFEFF",
   },
+
   textArea: {
     minHeight: 110,
   },
+
   sendBtn: {
     marginTop: 4,
     backgroundColor: COLORS.BLUE_700,
@@ -1203,17 +1279,20 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     alignItems: "center",
   },
+
   sendBtnText: {
     color: COLORS.WHITE,
     fontWeight: "700",
     fontSize: 15,
   },
+
   contactLinksRow: {
     marginTop: 6,
     flexDirection: "row",
     gap: 8,
     flexWrap: "wrap",
   },
+
   simpleLink: {
     flexDirection: "row",
     alignItems: "center",
@@ -1225,11 +1304,13 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     backgroundColor: COLORS.BLUE_50,
   },
+
   simpleLinkText: {
     color: COLORS.BLUE_700,
     fontSize: 12,
     fontWeight: "700",
   },
+
   footer: {
     marginTop: 24,
     borderTopWidth: 1,
@@ -1238,11 +1319,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
+
   footerBrand: {
     color: COLORS.BLUE_900,
     fontWeight: "800",
     fontSize: 15,
   },
+
   footerText: {
     color: COLORS.MUTED,
     fontSize: 12,

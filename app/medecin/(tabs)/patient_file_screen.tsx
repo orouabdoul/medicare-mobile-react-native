@@ -1,12 +1,6 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
-import {
-  Download,
-  FileText,
-  FlaskConical,
-  Pill,
-  Plus,
-  ShieldCheck,
-} from "lucide-react-native";
+import { useNavigation } from "@react-navigation/native";
+import { useLocalSearchParams } from "expo-router";
+import { FlaskConical, Pill, Plus, ShieldCheck } from "lucide-react-native";
 
 import React, { useMemo, useState } from "react";
 
@@ -20,18 +14,10 @@ import {
 } from "react-native";
 
 import { SafeScreen } from "../../../components/SafeScreen";
-import { StatusBadge } from "../../../components/StatusBadge";
 import { UserAvatar } from "../../../components/UserAvatar";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 
-import {
-  ANALYSES,
-  CONSULTATIONS,
-  PATIENTS,
-  PRESCRIPTIONS,
-  WEIGHT_HISTORY,
-  calcAge,
-} from "../../../src/data/mock";
+import { PATIENTS, calcAge } from "../../../src/data/mock";
 
 const COLORS = {
   primary: "#1A6B8A",
@@ -48,36 +34,34 @@ const COLORS = {
 
 export default function DossierPatient() {
   const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-
   const { horizontalPadding } = useResponsiveLayout();
 
   const { width } = useWindowDimensions();
+
+  const { patientId } = useLocalSearchParams();
+
+  const goToConsultation = () => {
+    navigation.navigate("Consultation", { patientId } as any);
+  };
+
+  const goToPrescription = () => {
+    navigation.navigate("Prescription", { patientId } as any);
+  };
+
+  const goToAnalyse = () => {
+    navigation.navigate("Consultation", {
+      patientId,
+      mode: "analysis",
+    } as any);
+  };
 
   const [tab, setTab] = useState<
     "resume" | "consultations" | "prescriptions" | "analyses" | "antecedents"
   >("resume");
 
   const patient = useMemo(() => {
-    const patientId = route.params?.patientId;
-
     return PATIENTS.find((p) => p.id === patientId) ?? PATIENTS[0];
-  }, [route.params?.patientId]);
-
-  const consultations = useMemo(
-    () => CONSULTATIONS.filter((c) => c.patientId === patient.id),
-    [patient.id],
-  );
-
-  const prescriptions = useMemo(
-    () => PRESCRIPTIONS.filter((p) => p.patientId === patient.id),
-    [patient.id],
-  );
-
-  const analyses = useMemo(
-    () => ANALYSES.filter((a) => a.patientId === patient.id),
-    [patient.id],
-  );
+  }, [patientId]);
 
   const bmi = useMemo(() => {
     return (patient.weight / Math.pow(patient.height / 100, 2)).toFixed(1);
@@ -120,20 +104,19 @@ export default function DossierPatient() {
             </Text>
           </View>
 
+          {/* ACTIONS */}
           <ScrollView
             horizontal
+            nestedScrollEnabled={true}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={patientFileStyles.actionsScroll}
           >
             <View style={patientFileStyles.actionsRow}>
+              {/* CONSULTATION */}
               <TouchableOpacity
                 style={patientFileStyles.actionPrimary}
                 activeOpacity={0.7}
-                onPress={() =>
-                  navigation.navigate("Consultation", {
-                    patientId: patient.id,
-                  })
-                }
+                onPress={goToConsultation}
               >
                 <Plus color="#fff" size={14} />
 
@@ -142,14 +125,11 @@ export default function DossierPatient() {
                 </Text>
               </TouchableOpacity>
 
+              {/* PRESCRIPTION */}
               <TouchableOpacity
                 style={patientFileStyles.actionOutline}
                 activeOpacity={0.7}
-                onPress={() =>
-                  navigation.navigate("Prescription", {
-                    patientId: patient.id,
-                  })
-                }
+                onPress={goToPrescription}
               >
                 <Pill color={COLORS.primary} size={14} />
 
@@ -158,14 +138,11 @@ export default function DossierPatient() {
                 </Text>
               </TouchableOpacity>
 
+              {/* ANALYSE */}
               <TouchableOpacity
                 style={patientFileStyles.actionGhost}
                 activeOpacity={0.7}
-                onPress={() =>
-                  navigation.navigate("Consultation", {
-                    patientId: patient.id,
-                  })
-                }
+                onPress={goToAnalyse}
               >
                 <FlaskConical color={COLORS.primary} size={14} />
 
@@ -186,7 +163,7 @@ export default function DossierPatient() {
           </Text>
         </View>
 
-        {/* PATIENT CARD */}
+        {/* PATIENT */}
         <View style={patientFileStyles.patientCard}>
           <View
             style={[
@@ -218,9 +195,7 @@ export default function DossierPatient() {
 
                 <View style={patientFileStyles.badge}>
                   <Text style={patientFileStyles.badgeText}>
-                    N° MCB-
-                    {patient.id.toUpperCase()}
-                    -2025
+                    N° MCB-{patient.id.toUpperCase()}-2025
                   </Text>
                 </View>
 
@@ -239,6 +214,7 @@ export default function DossierPatient() {
         {/* TABS */}
         <ScrollView
           horizontal
+          nestedScrollEnabled={true}
           showsHorizontalScrollIndicator={false}
           style={patientFileStyles.tabsScroll}
           contentContainerStyle={patientFileStyles.tabsContainer}
@@ -319,189 +295,12 @@ export default function DossierPatient() {
                 </Text>
               </View>
             </View>
-
-            <View style={patientFileStyles.cardSection}>
-              <Text style={patientFileStyles.sectionTitle}>
-                Évolution du poids (kg)
-              </Text>
-
-              {WEIGHT_HISTORY.map((w) => (
-                <View key={w.date} style={patientFileStyles.weightRow}>
-                  <Text style={patientFileStyles.weightDate}>{w.date}</Text>
-
-                  <Text style={patientFileStyles.weightVal}>{w.value} kg</Text>
-                </View>
-              ))}
-            </View>
           </>
-        )}
-
-        {/* CONSULTATIONS */}
-        {tab === "consultations" && (
-          <>
-            {consultations.map((c) => (
-              <View key={c.id} style={patientFileStyles.cardSection}>
-                <View style={patientFileStyles.consRow}>
-                  <View style={patientFileStyles.consIcon}>
-                    <FileText color={COLORS.primary} size={18} />
-                  </View>
-
-                  <View style={patientFileStyles.flexOne}>
-                    <Text style={patientFileStyles.consDate}>
-                      {new Date(c.date).toLocaleDateString("fr-FR", {
-                        dateStyle: "long",
-                      })}
-                    </Text>
-
-                    <Text style={patientFileStyles.consTitle}>
-                      {c.diagnosis}
-                    </Text>
-
-                    <Text style={patientFileStyles.consMeta}>
-                      Motif: {c.reason} · {c.hospital}
-                    </Text>
-
-                    <View style={patientFileStyles.constantes}>
-                      <Text>
-                        Constantes : Tension {c.vitals.tension} · Température{" "}
-                        {c.vitals.temperature}
-                        °C · Poids {c.vitals.weight}kg
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              </View>
-            ))}
-          </>
-        )}
-
-        {/* PRESCRIPTIONS */}
-        {tab === "prescriptions" && (
-          <>
-            {prescriptions.map((p) => (
-              <View
-                key={p.id}
-                style={[
-                  patientFileStyles.cardSectionRow,
-                  isSmallScreen && patientFileStyles.cardSectionColumn,
-                ]}
-              >
-                <View style={patientFileStyles.flexOne}>
-                  <Text style={patientFileStyles.consDate}>
-                    {new Date(p.date).toLocaleDateString("fr-FR")}
-                  </Text>
-
-                  <Text style={patientFileStyles.consTitle}>
-                    {p.medications.map((m) => m.name).join(", ")}
-                  </Text>
-                </View>
-
-                <View style={patientFileStyles.rowActions}>
-                  <StatusBadge status={p.status as any} />
-
-                  <TouchableOpacity
-                    style={patientFileStyles.smallBtn}
-                    activeOpacity={0.7}
-                  >
-                    <Download color={COLORS.primary} size={14} />
-
-                    <Text style={patientFileStyles.smallBtnText}>PDF</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ))}
-          </>
-        )}
-
-        {/* ANALYSES */}
-        {tab === "analyses" && (
-          <>
-            {analyses.map((a) => (
-              <View
-                key={a.id}
-                style={[
-                  patientFileStyles.cardSectionRow,
-                  isSmallScreen && patientFileStyles.cardSectionColumn,
-                ]}
-              >
-                <View style={patientFileStyles.flexOne}>
-                  <Text style={patientFileStyles.consTitle}>{a.type}</Text>
-
-                  <Text style={patientFileStyles.consMeta}>
-                    {a.laboratory} ·{" "}
-                    {new Date(a.date).toLocaleDateString("fr-FR")}
-                  </Text>
-                </View>
-
-                <View style={patientFileStyles.rowActions}>
-                  <StatusBadge status={a.status as any} />
-
-                  {a.status === "disponible" && (
-                    <TouchableOpacity
-                      style={patientFileStyles.smallBtn}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={patientFileStyles.smallBtnText}>Voir</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
-            ))}
-          </>
-        )}
-
-        {/* ANTECEDENTS */}
-        {tab === "antecedents" && (
-          <View style={patientFileStyles.cardSection}>
-            <Text style={patientFileStyles.subheading}>
-              Maladies chroniques
-            </Text>
-
-            {patient.chronicConditions.length === 0 ? (
-              <Text style={patientFileStyles.muted}>Aucune</Text>
-            ) : (
-              patient.chronicConditions.map((c) => <Text key={c}>{c}</Text>)
-            )}
-
-            <Text
-              style={[
-                patientFileStyles.subheading,
-                {
-                  marginTop: 14,
-                },
-              ]}
-            >
-              Allergies
-            </Text>
-
-            {patient.allergies.length === 0 ? (
-              <Text style={patientFileStyles.muted}>Aucune connue</Text>
-            ) : (
-              patient.allergies.map((a) => <Text key={a}>{a}</Text>)
-            )}
-
-            <Text
-              style={[
-                patientFileStyles.subheading,
-                {
-                  marginTop: 14,
-                },
-              ]}
-            >
-              Contact d’urgence
-            </Text>
-
-            <Text>
-              {patient.emergencyContact.name} — {patient.emergencyContact.phone}
-            </Text>
-          </View>
         )}
       </View>
     </SafeScreen>
   );
 }
-
-// REMPLACE CES STYLES UNIQUEMENT
 
 const patientFileStyles = StyleSheet.create({
   container: {
@@ -535,18 +334,15 @@ const patientFileStyles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "800",
     color: COLORS.text,
-    width: "100%",
   },
 
   subtitle: {
     marginTop: 4,
     color: COLORS.textMuted,
     fontSize: 13,
-    width: "100%",
   },
 
   actionsScroll: {
-    width: "100%",
     paddingRight: 10,
   },
 
@@ -560,15 +356,12 @@ const patientFileStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
 
-    flexShrink: 0,
-    minWidth: 168,
-
     backgroundColor: COLORS.primary,
 
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 12,
 
-    borderRadius: 10,
+    borderRadius: 12,
   },
 
   actionPrimaryText: {
@@ -583,16 +376,13 @@ const patientFileStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
 
-    flexShrink: 0,
-    minWidth: 136,
-
     borderWidth: 1,
     borderColor: COLORS.border,
 
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 12,
 
-    borderRadius: 10,
+    borderRadius: 12,
 
     marginLeft: 8,
 
@@ -611,13 +401,10 @@ const patientFileStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
 
-    flexShrink: 0,
-    minWidth: 164,
-
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 12,
 
-    borderRadius: 10,
+    borderRadius: 12,
 
     marginLeft: 8,
 
@@ -633,8 +420,6 @@ const patientFileStyles = StyleSheet.create({
   },
 
   accessBanner: {
-    width: "100%",
-
     flexDirection: "row",
     alignItems: "center",
 
@@ -655,8 +440,6 @@ const patientFileStyles = StyleSheet.create({
   },
 
   patientCard: {
-    width: "100%",
-
     backgroundColor: COLORS.white,
 
     borderRadius: 14,
@@ -670,7 +453,6 @@ const patientFileStyles = StyleSheet.create({
   },
 
   patientInner: {
-    width: "100%",
     flexDirection: "column",
     alignItems: "flex-start",
   },
@@ -685,21 +467,18 @@ const patientFileStyles = StyleSheet.create({
   },
 
   patientName: {
-    width: "100%",
     fontSize: 18,
     fontWeight: "800",
     color: COLORS.text,
   },
 
   patientMeta: {
-    width: "100%",
     color: COLORS.textSecondary,
     marginTop: 2,
     lineHeight: 18,
   },
 
   badgesRow: {
-    width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
     marginTop: 10,
@@ -742,19 +521,15 @@ const patientFileStyles = StyleSheet.create({
   },
 
   tabsScroll: {
-    width: "100%",
     marginBottom: 14,
   },
 
   tabsContainer: {
     flexDirection: "row",
-    flexGrow: 0,
-    alignSelf: "flex-start",
     paddingRight: 10,
   },
 
   tabBtn: {
-    flexShrink: 0,
     paddingVertical: 10,
     paddingHorizontal: 14,
 
@@ -782,18 +557,17 @@ const patientFileStyles = StyleSheet.create({
   },
 
   kpisRow: {
-    width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
-    marginBottom: 14,
+    justifyContent: "space-between",
   },
 
   kpisRowMobile: {
-    width: "100%",
+    flexDirection: "column",
   },
 
   kpi: {
-    width: "100%",
+    width: "48%",
 
     backgroundColor: "#fff",
 
@@ -817,158 +591,5 @@ const patientFileStyles = StyleSheet.create({
     marginTop: 6,
     color: COLORS.text,
     fontSize: 16,
-  },
-
-  cardSection: {
-    width: "100%",
-
-    backgroundColor: "#fff",
-
-    borderRadius: 14,
-
-    padding: 14,
-
-    borderWidth: 1,
-    borderColor: COLORS.border,
-
-    marginBottom: 14,
-  },
-
-  sectionTitle: {
-    fontWeight: "800",
-    marginBottom: 10,
-    color: COLORS.text,
-    fontSize: 15,
-  },
-
-  weightRow: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 8,
-  },
-
-  weightDate: {
-    color: COLORS.textSecondary,
-  },
-
-  weightVal: {
-    fontWeight: "700",
-    color: COLORS.text,
-  },
-
-  consRow: {
-    width: "100%",
-    flexDirection: "column",
-  },
-
-  consIcon: {
-    width: 46,
-    height: 46,
-
-    borderRadius: 12,
-
-    backgroundColor: COLORS.softBlue,
-
-    alignItems: "center",
-    justifyContent: "center",
-
-    marginBottom: 12,
-  },
-
-  consDate: {
-    color: COLORS.textMuted,
-    fontSize: 12,
-  },
-
-  consTitle: {
-    fontWeight: "800",
-    color: COLORS.text,
-    marginTop: 2,
-    fontSize: 14,
-  },
-
-  consMeta: {
-    color: COLORS.textSecondary,
-    marginTop: 3,
-    lineHeight: 18,
-  },
-
-  constantes: {
-    width: "100%",
-
-    marginTop: 10,
-
-    backgroundColor: "#F3F6F9",
-
-    padding: 10,
-
-    borderRadius: 10,
-  },
-
-  cardSectionRow: {
-    width: "100%",
-
-    flexDirection: "column",
-
-    alignItems: "flex-start",
-
-    backgroundColor: "#fff",
-
-    borderRadius: 14,
-
-    padding: 14,
-
-    borderWidth: 1,
-    borderColor: COLORS.border,
-
-    marginBottom: 14,
-  },
-
-  cardSectionColumn: {
-    width: "100%",
-  },
-
-  rowActions: {
-    width: "100%",
-
-    flexDirection: "row",
-
-    alignItems: "center",
-
-    marginTop: 12,
-  },
-
-  smallBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-
-    borderRadius: 16,
-
-    borderWidth: 1,
-    borderColor: COLORS.border,
-
-    marginLeft: 8,
-  },
-
-  smallBtnText: {
-    color: COLORS.primary,
-    fontWeight: "700",
-    marginLeft: 4,
-    fontSize: 12,
-  },
-
-  subheading: {
-    fontWeight: "700",
-    marginBottom: 8,
-    color: COLORS.text,
-  },
-
-  muted: {
-    color: COLORS.textMuted,
   },
 });

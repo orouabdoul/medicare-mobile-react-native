@@ -17,12 +17,6 @@ export default function AuthLayout() {
         }}
       />
       <Stack.Screen
-        name="onboarding_screen"
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
         name="login_screen"
         options={{
           headerShown: false,

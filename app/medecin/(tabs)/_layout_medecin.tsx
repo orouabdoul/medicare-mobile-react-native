@@ -5,8 +5,10 @@ import {
   type BottomTabNavigationOptions,
 } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
+  Alert,
   Modal,
   Pressable,
   ScrollView,
@@ -282,10 +284,30 @@ function MobileDrawer({
   navigationRef: React.RefObject<any>;
 }) {
   const navigation = useNavigation<any>();
+  const routeTargets: Record<string, string> = {
+    Dashboard: "Dashboard",
+    Recherche: "Recherche",
+    Patients: "Patients",
+    Agenda: "Agenda",
+    Messagerie: "Messagerie",
+    Consultation: "Consultation",
+    Prescription: "Prescription",
+    Journal: "Journal",
+    Profil: "Profil",
+  };
 
   const handleLogout = () => {
-    onClose();
-    navigation.navigate("Auth", { screen: "Login" });
+    Alert.alert("Déconnexion", "Voulez-vous vous déconnecter ?", [
+      { text: "Annuler", style: "cancel" },
+      {
+        text: "Se déconnecter",
+        style: "destructive",
+        onPress: () => {
+          onClose();
+          router.replace("/auth/login_screen");
+        },
+      },
+    ]);
   };
 
   return (
@@ -332,10 +354,13 @@ function MobileDrawer({
                 key={item.key}
                 style={styles.drawerItem}
                 onPress={() => {
-                  if (item.tab) {
+                  const target = item.tab ? routeTargets[item.tab] : undefined;
+                  if (target) {
                     const tabNav = navigationRef.current;
                     if (typeof tabNav?.navigate === "function") {
-                      tabNav.navigate(item.tab);
+                      tabNav.navigate(target);
+                    } else if (typeof navigation.navigate === "function") {
+                      navigation.navigate(target as never);
                     }
                   }
                   onClose();

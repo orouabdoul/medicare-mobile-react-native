@@ -1,19 +1,13 @@
 import { useRouter } from "expo-router";
 import React, { useEffect } from "react";
 import {
+    Animated,
     StatusBar,
     StyleSheet,
     Text,
     useWindowDimensions,
     View,
 } from "react-native";
-
-import Animated, {
-    useAnimatedStyle,
-    useSharedValue,
-    withRepeat,
-    withTiming,
-} from "react-native-reanimated";
 
 const COLORS = {
   PRIMARY: "#1A6B8A",
@@ -25,45 +19,59 @@ const SplashScreen = () => {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
-  const opacity = useSharedValue(0);
-  const scale = useSharedValue(0.8);
-  const loaderOpacity = useSharedValue(0.3);
+  const opacity = React.useRef(new Animated.Value(0)).current;
+  const scale = React.useRef(new Animated.Value(0.8)).current;
+  const loaderOpacity = React.useRef(new Animated.Value(0.3)).current;
 
   useEffect(() => {
-    console.log("Splash mounted"); // 🔍 DEBUG
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scale, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+      }),
+    ]).start();
 
-    // animation logo
-    opacity.value = withTiming(1, { duration: 1000 });
-    scale.value = withTiming(1, { duration: 1000 });
-
-    loaderOpacity.value = withRepeat(
-      withTiming(1, { duration: 600 }),
-      -1,
-      true,
-    );
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(loaderOpacity, {
+          toValue: 1,
+          duration: 600,
+          useNativeDriver: true,
+        }),
+        Animated.timing(loaderOpacity, {
+          toValue: 0.3,
+          duration: 600,
+          useNativeDriver: true,
+        }),
+      ]),
+    ).start();
 
     const timer = setTimeout(() => {
-      console.log("Redirecting..."); // 🔍 DEBUG
       router.replace("/auth/landing");
     }, 3000);
 
     return () => clearTimeout(timer);
   }, [loaderOpacity, opacity, scale, router]);
 
-  const animatedLogoStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ scale: scale.value }],
-  }));
-
-  const loaderStyle = useAnimatedStyle(() => ({
-    opacity: loaderOpacity.value,
-  }));
-
   return (
     <View style={[styles.container, { paddingHorizontal: isTablet ? 32 : 20 }]}>
       <StatusBar barStyle="light-content" />
 
-      <Animated.View style={[styles.centerContainer, animatedLogoStyle]}>
+      <Animated.View
+        style={[
+          styles.centerContainer,
+          {
+            opacity,
+            transform: [{ scale }],
+          },
+        ]}
+      >
         <View style={styles.logoCircle}>
           <Text style={styles.logoCross}>✚</Text>
         </View>
@@ -76,7 +84,9 @@ const SplashScreen = () => {
         </Text>
       </Animated.View>
 
-      <Animated.View style={[styles.loaderContainer, loaderStyle]}>
+      <Animated.View
+        style={[styles.loaderContainer, { opacity: loaderOpacity }]}
+      >
         <View style={styles.loaderDot} />
       </Animated.View>
     </View>

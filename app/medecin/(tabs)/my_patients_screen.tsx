@@ -1,4 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
   FlatList,
@@ -76,11 +77,43 @@ export default function MesPatients() {
             <TouchableOpacity
               style={styles.linkBtn}
               activeOpacity={0.75}
-              onPress={() =>
-                navigation.navigate("PatientFile", {
-                  patientId: item.id,
-                })
-              }
+              onPress={() => {
+                // Prefer navigator route names when available to avoid unhandled NAVIGATE warnings.
+                try {
+                  const state = navigation.getState?.();
+                  const routeNames: string[] = state?.routeNames ?? [];
+
+                  if (routeNames.includes("DossierPatient")) {
+                    navigation.navigate("DossierPatient", {
+                      patientId: item.id,
+                    });
+                    return;
+                  }
+
+                  if (routeNames.includes("PatientFile")) {
+                    navigation.navigate("PatientFile", { patientId: item.id });
+                    return;
+                  }
+
+                  const parent = navigation.getParent?.();
+                  const parentNames: string[] =
+                    parent?.getState?.()?.routeNames ?? [];
+                  if (parentNames.includes("DossierPatient")) {
+                    parent.navigate("DossierPatient", { patientId: item.id });
+                    return;
+                  }
+                  if (parentNames.includes("PatientFile")) {
+                    parent.navigate("PatientFile", { patientId: item.id });
+                    return;
+                  }
+
+                  // Final fallback to Expo Router relative push
+                  router.push(`./patient_file?patientId=${item.id}`);
+                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                } catch (err) {
+                  router.push(`./patient_file?patientId=${item.id}`);
+                }
+              }}
             >
               <Text style={styles.linkText}>Dossier →</Text>
             </TouchableOpacity>

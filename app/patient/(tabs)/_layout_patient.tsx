@@ -1,21 +1,20 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import {
-    createBottomTabNavigator,
-    type BottomTabBarProps,
-    type BottomTabNavigationOptions,
+  createBottomTabNavigator,
+  type BottomTabBarProps,
+  type BottomTabNavigationOptions,
 } from "@react-navigation/bottom-tabs";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useRouter } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
 import {
-    Alert,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -227,7 +226,7 @@ function MobileDrawer({
   onClose: () => void;
   navigationRef: React.RefObject<any>;
 }) {
-  const navigation = useNavigation<NativeStackNavigationProp<any>>();
+  const router = useRouter();
   const routeTargets: Record<string, string> = {
     Home: "Home",
     Dossier: "Dossier",
@@ -327,7 +326,7 @@ function MobileDrawer({
                   style: "destructive",
                   onPress: () => {
                     onClose();
-                    navigation.navigate("Auth", { screen: "Login" });
+                    router.replace("/auth/login_screen");
                   },
                 },
               ]);

@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
     Alert,
@@ -56,7 +57,34 @@ export default function RecherchePatient() {
   }, [query]);
 
   const handleAccessFile = (patientId: string) => {
-    navigation.navigate("PatientFile", { patientId });
+    try {
+      const state = navigation.getState?.();
+      const routeNames: string[] = state?.routeNames ?? [];
+
+      if (routeNames.includes("DossierPatient")) {
+        navigation.navigate("DossierPatient", { patientId });
+        return;
+      }
+      if (routeNames.includes("PatientFile")) {
+        navigation.navigate("PatientFile", { patientId });
+        return;
+      }
+
+      const parent = navigation.getParent?.();
+      const parentNames: string[] = parent?.getState?.()?.routeNames ?? [];
+      if (parentNames.includes("DossierPatient")) {
+        parent.navigate("DossierPatient", { patientId });
+        return;
+      }
+      if (parentNames.includes("PatientFile")) {
+        parent.navigate("PatientFile", { patientId });
+        return;
+      }
+
+      router.push(`/medecin/(tabs)/patient_file?patientId=${patientId}`);
+    } catch (err) {
+      router.push(`/medecin/(tabs)/patient_file?patientId=${patientId}`);
+    }
   };
 
   const handleScanQR = () => {

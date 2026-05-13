@@ -1,5 +1,5 @@
-import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
 import {
   Bell,
@@ -62,7 +62,7 @@ type SettingRowProps = {
 };
 
 export default function ProfilScreen() {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width - 32, 960);
 
@@ -97,16 +97,7 @@ export default function ProfilScreen() {
         text: "Se déconnecter",
         style: "destructive",
         onPress: () => {
-          const parentNavigation = navigation.getParent();
-          if (parentNavigation) {
-            parentNavigation.reset({
-              index: 0,
-              routes: [{ name: "Auth" as never, params: { screen: "Login" } }],
-            });
-            return;
-          }
-
-          navigation.navigate("Login" as never);
+          router.replace("/auth/login_screen");
         },
       },
     ]);
