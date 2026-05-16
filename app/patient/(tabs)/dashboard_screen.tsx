@@ -1,26 +1,13 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useMemo } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeScreen } from "../../../components/SafeScreen";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
+import { COLORS, getStatusColors } from "../../../theme/colors";
 
 const PATIENT_FIRSTNAME = "Jean";
 const PATIENT_ID = "p1";
-
-const COLORS = {
-  PRIMARY: "#1A6B8A",
-  PRIMARY_SOFT: "#EAF4F7",
-  SECONDARY: "#2ECC8A",
-  ACCENT: "#F4A836",
-  INFO: "#3B82F6",
-  BG: "#F7F9FC",
-  CARD: "#FFFFFF",
-  TEXT: "#1C2B3A",
-  MUTED: "#8A9BB0",
-  BORDER: "#E8EDF2",
-  WHITE: "#FFFFFF",
-};
 
 type Doctor = {
   id: string;
@@ -177,7 +164,17 @@ const formatTime = (iso: string) =>
 
 export default function PatientDashboardScreen() {
   const navigation = useNavigation<any>();
-  const { contentWidth } = useResponsiveLayout();
+  const {
+    horizontalPadding,
+    verticalPadding,
+    spacing,
+    typography,
+    borderRadius,
+    iconSizes,
+    isSmall,
+    isTablet,
+    getColumnWidth,
+  } = useResponsiveLayout();
 
   const upcoming = useMemo(
     () =>
@@ -251,7 +248,7 @@ export default function PatientDashboardScreen() {
       key: "rdv",
       label: "Prendre RDV",
       icon: "calendar-plus",
-      toneBg: "#E9F8F1",
+      toneBg: COLORS.SECONDARY_SOFT,
       toneText: COLORS.SECONDARY,
       onPress: () => navigation.navigate("Appointment"),
     },
@@ -259,7 +256,7 @@ export default function PatientDashboardScreen() {
       key: "messages",
       label: "Messages",
       icon: "message-outline",
-      toneBg: "#EAF3FF",
+      toneBg: COLORS.INFO_SOFT,
       toneText: COLORS.INFO,
       onPress: () => navigation.navigate("Messages"),
     },
@@ -267,7 +264,7 @@ export default function PatientDashboardScreen() {
       key: "payer",
       label: "Payer",
       icon: "credit-card-outline",
-      toneBg: "#FFF4E6",
+      toneBg: COLORS.ACCENT_SOFT,
       toneText: COLORS.ACCENT,
       onPress: () => navigation.navigate("Paiements"),
     },
@@ -278,7 +275,7 @@ export default function PatientDashboardScreen() {
       .slice(0, 2)
       .map((c) => ({
         icon: "stethoscope",
-        color: "#EAF4F7",
+        color: COLORS.PRIMARY_SOFT,
         iconColor: COLORS.PRIMARY,
         title: `Consultation - ${c.diagnosis}`,
         sub: `${getDoctor(c.doctorId)?.lastName} - ${c.hospital}`,
@@ -288,7 +285,7 @@ export default function PatientDashboardScreen() {
       .slice(0, 1)
       .map((p) => ({
         icon: "pill",
-        color: "#FFF3E6",
+        color: COLORS.ACCENT_SOFT,
         iconColor: COLORS.ACCENT,
         title: `Prescription - ${p.medications.length} medicament(s)`,
         sub: getDoctor(p.doctorId)?.lastName ?? "",
@@ -298,7 +295,7 @@ export default function PatientDashboardScreen() {
       .slice(0, 2)
       .map((a) => ({
         icon: "flask-outline",
-        color: "#EAF3FF",
+        color: COLORS.INFO_SOFT,
         iconColor: COLORS.INFO,
         title: a.type,
         sub: a.laboratory,
@@ -308,68 +305,242 @@ export default function PatientDashboardScreen() {
     .sort((a, b) => +new Date(b.date) - +new Date(a.date))
     .slice(0, 5);
 
+  // Calcul du nombre de colonnes pour les KPIs
+  const kpiColumns = isTablet ? 4 : 2;
+  const kpiCardWidth = getColumnWidth(kpiColumns, spacing.sm);
+
+  // Calcul du nombre de colonnes pour les quick links
+  const quickColumns = isTablet ? 4 : 2;
+  const quickCardWidth = getColumnWidth(quickColumns, spacing.sm);
+
   return (
-    <SafeScreen style={styles.screen}>
-      <View style={{ width: contentWidth, maxWidth: 1040 }}>
-        <View style={styles.hero}>
-          <Text style={styles.heroDate}>{today}</Text>
-          <Text style={styles.heroTitle}>Bonjour {PATIENT_FIRSTNAME}</Text>
-          <Text style={styles.heroSubtitle}>
-            Votre sante en un coup d&apos;oeil. Voici un resume de votre
-            activite medicale.
+    <SafeAreaView style={[styles.screen, { backgroundColor: COLORS.BG }]} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: horizontalPadding,
+          paddingVertical: verticalPadding,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Hero Section */}
+        <View
+          style={[
+            styles.hero,
+            {
+              backgroundColor: COLORS.PRIMARY,
+              borderRadius: borderRadius.lg,
+              padding: isSmall ? spacing.lg : spacing.xl,
+              marginBottom: spacing.lg,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.heroDate,
+              {
+                fontSize: typography.caption,
+                color: 'rgba(255,255,255,0.88)',
+              },
+            ]}
+          >
+            {today}
+          </Text>
+          <Text
+            style={[
+              styles.heroTitle,
+              {
+                marginTop: spacing.xs,
+                color: COLORS.WHITE,
+                fontSize: isSmall ? typography.h3 : typography.h2,
+              },
+            ]}
+          >
+            Bonjour {PATIENT_FIRSTNAME}
+          </Text>
+          <Text
+            style={[
+              styles.heroSubtitle,
+              {
+                marginTop: spacing.xs,
+                color: 'rgba(255,255,255,0.9)',
+                fontSize: typography.bodySmall,
+                lineHeight: typography.bodySmall * 1.5,
+              },
+            ]}
+          >
+            Votre sante en un coup d&apos;oeil. Voici un resume de votre activite medicale.
           </Text>
 
           <TouchableOpacity
-            style={styles.heroButton}
+            style={[
+              styles.heroButton,
+              {
+                marginTop: spacing.md,
+                backgroundColor: COLORS.WHITE,
+                borderRadius: borderRadius.md,
+                paddingVertical: spacing.sm,
+                paddingHorizontal: spacing.md,
+                gap: spacing.xs,
+              },
+            ]}
             onPress={() => navigation.navigate("QR")}
           >
             <MaterialCommunityIcons
               name="qrcode-scan"
-              size={16}
+              size={iconSizes.sm}
               color={COLORS.PRIMARY}
             />
-            <Text style={styles.heroButtonText}>Mon QR</Text>
+            <Text
+              style={[
+                styles.heroButtonText,
+                {
+                  color: COLORS.PRIMARY,
+                  fontSize: typography.bodySmall,
+                },
+              ]}
+            >
+              Mon QR
+            </Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.kpiGrid}>
+        {/* KPI Grid */}
+        <View style={[styles.kpiGrid, { gap: spacing.sm, marginBottom: spacing.lg }]}>
           {kpis.map((k) => (
-            <View key={k.label} style={styles.kpiCard}>
-              <View style={styles.kpiHead}>
-                <Text style={styles.kpiLabel}>{k.label}</Text>
-                <View style={styles.kpiIconWrap}>
+            <View
+              key={k.label}
+              style={[
+                styles.kpiCard,
+                {
+                  width: kpiCardWidth,
+                  backgroundColor: COLORS.CARD,
+                  borderRadius: borderRadius.md,
+                  borderWidth: 1,
+                  borderColor: COLORS.BORDER,
+                  padding: spacing.md,
+                },
+              ]}
+            >
+              <View style={[styles.kpiHead, { marginBottom: spacing.sm }]}>
+                <Text
+                  style={[
+                    styles.kpiLabel,
+                    {
+                      color: COLORS.TEXT_MUTED,
+                      fontSize: typography.caption,
+                    },
+                  ]}
+                  numberOfLines={2}
+                >
+                  {k.label}
+                </Text>
+                <View
+                  style={[
+                    styles.kpiIconWrap,
+                    {
+                      width: iconSizes.lg + spacing.sm,
+                      height: iconSizes.lg + spacing.sm,
+                      borderRadius: borderRadius.sm,
+                      backgroundColor: COLORS.PRIMARY_SOFT,
+                    },
+                  ]}
+                >
                   <MaterialCommunityIcons
                     name={
                       k.icon as React.ComponentProps<
                         typeof MaterialCommunityIcons
                       >["name"]
                     }
-                    size={16}
+                    size={iconSizes.sm}
                     color={COLORS.PRIMARY}
                   />
                 </View>
               </View>
-              <Text style={styles.kpiValue}>{k.value}</Text>
-              <Text style={styles.kpiHint} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.kpiValue,
+                  {
+                    color: COLORS.TEXT,
+                    fontSize: isSmall ? typography.h4 : typography.h3,
+                  },
+                ]}
+              >
+                {k.value}
+              </Text>
+              <Text
+                style={[
+                  styles.kpiHint,
+                  {
+                    marginTop: spacing.xs,
+                    color: COLORS.TEXT_MUTED,
+                    fontSize: typography.caption,
+                  },
+                ]}
+                numberOfLines={1}
+              >
                 {k.hint}
               </Text>
             </View>
           ))}
         </View>
 
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitle}>Activite recente</Text>
+        {/* Activity Section */}
+        <View
+          style={[
+            styles.sectionCard,
+            {
+              backgroundColor: COLORS.CARD,
+              borderRadius: borderRadius.md,
+              borderWidth: 1,
+              borderColor: COLORS.BORDER,
+              padding: spacing.lg,
+              marginBottom: spacing.lg,
+            },
+          ]}
+        >
+          <View style={[styles.sectionHead, { marginBottom: spacing.md }]}>
+            <Text
+              style={[
+                styles.sectionTitle,
+                {
+                  color: COLORS.TEXT,
+                  fontSize: typography.h5,
+                },
+              ]}
+            >
+              Activite recente
+            </Text>
             <TouchableOpacity onPress={() => navigation.navigate("Dossier")}>
-              <Text style={styles.sectionLink}>Voir le dossier</Text>
+              <Text
+                style={[
+                  styles.sectionLink,
+                  {
+                    color: COLORS.PRIMARY,
+                    fontSize: typography.bodySmall,
+                  },
+                ]}
+              >
+                Voir le dossier
+              </Text>
             </TouchableOpacity>
           </View>
 
-          <View style={styles.timelineWrap}>
+          <View style={[styles.timelineWrap, { gap: spacing.sm }]}>
             {activity.map((ev, i) => (
-              <View key={`${ev.title}-${i}`} style={styles.timelineItem}>
+              <View
+                key={`${ev.title}-${i}`}
+                style={[styles.timelineItem, { gap: spacing.sm }]}
+              >
                 <View
-                  style={[styles.timelineIcon, { backgroundColor: ev.color }]}
+                  style={[
+                    styles.timelineIcon,
+                    {
+                      width: iconSizes.xl,
+                      height: iconSizes.xl,
+                      borderRadius: iconSizes.xl / 2,
+                      backgroundColor: ev.color,
+                    },
+                  ]}
                 >
                   <MaterialCommunityIcons
                     name={
@@ -377,175 +548,336 @@ export default function PatientDashboardScreen() {
                         typeof MaterialCommunityIcons
                       >["name"]
                     }
-                    size={15}
+                    size={iconSizes.sm}
                     color={ev.iconColor}
                   />
                 </View>
 
-                <View style={styles.timelineCard}>
-                  <View style={styles.timelineRowTop}>
-                    <Text style={styles.timelineTitle}>{ev.title}</Text>
-                    <Text style={styles.timelineDate}>
+                <View
+                  style={[
+                    styles.timelineCard,
+                    {
+                      borderWidth: 1,
+                      borderColor: COLORS.BORDER,
+                      borderRadius: borderRadius.md,
+                      padding: spacing.sm,
+                    },
+                  ]}
+                >
+                  <View style={[styles.timelineRowTop, { gap: spacing.sm }]}>
+                    <Text
+                      style={[
+                        styles.timelineTitle,
+                        {
+                          color: COLORS.TEXT,
+                          fontSize: typography.bodySmall,
+                        },
+                      ]}
+                    >
+                      {ev.title}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.timelineDate,
+                        {
+                          color: COLORS.TEXT_MUTED,
+                          fontSize: typography.caption,
+                        },
+                      ]}
+                    >
                       {formatDate(ev.date)}
                     </Text>
                   </View>
-                  <Text style={styles.timelineSub}>{ev.sub}</Text>
+                  <Text
+                    style={[
+                      styles.timelineSub,
+                      {
+                        marginTop: spacing.xs,
+                        color: COLORS.TEXT_MUTED,
+                        fontSize: typography.caption,
+                      },
+                    ]}
+                  >
+                    {ev.sub}
+                  </Text>
                 </View>
               </View>
             ))}
           </View>
         </View>
 
-        <View style={styles.sideStack}>
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Acces rapides</Text>
-            <View style={styles.quickGrid}>
-              {quickLinks.map((q) => (
-                <TouchableOpacity
-                  key={q.key}
-                  style={[styles.quickBtn, { backgroundColor: q.toneBg }]}
-                  onPress={q.onPress}
-                >
-                  <MaterialCommunityIcons
-                    name={
-                      q.icon as React.ComponentProps<
-                        typeof MaterialCommunityIcons
-                      >["name"]
-                    }
-                    size={19}
-                    color={q.toneText}
-                  />
-                  <Text style={[styles.quickLabel, { color: q.toneText }]}>
-                    {q.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionHead}>
-              <Text style={styles.sectionTitle}>A venir</Text>
+        {/* Quick Links Section */}
+        <View
+          style={[
+            styles.sectionCard,
+            {
+              backgroundColor: COLORS.CARD,
+              borderRadius: borderRadius.md,
+              borderWidth: 1,
+              borderColor: COLORS.BORDER,
+              padding: spacing.lg,
+              marginBottom: spacing.lg,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.sectionTitle,
+              {
+                color: COLORS.TEXT,
+                fontSize: typography.h5,
+                marginBottom: spacing.md,
+              },
+            ]}
+          >
+            Acces rapides
+          </Text>
+          <View style={[styles.quickGrid, { gap: spacing.sm }]}>
+            {quickLinks.map((q) => (
               <TouchableOpacity
-                onPress={() => navigation.navigate("Appointment")}
+                key={q.key}
+                style={[
+                  styles.quickBtn,
+                  {
+                    width: quickCardWidth,
+                    backgroundColor: q.toneBg,
+                    borderRadius: borderRadius.md,
+                    padding: spacing.md,
+                    minHeight: isSmall ? 70 : 80,
+                    gap: spacing.xs,
+                  },
+                ]}
+                onPress={q.onPress}
+                activeOpacity={0.7}
               >
-                <Text style={styles.sectionLink}>Tout voir</Text>
+                <MaterialCommunityIcons
+                  name={
+                    q.icon as React.ComponentProps<
+                      typeof MaterialCommunityIcons
+                    >["name"]
+                  }
+                  size={iconSizes.md}
+                  color={q.toneText}
+                />
+                <Text
+                  style={[
+                    styles.quickLabel,
+                    {
+                      color: q.toneText,
+                      fontSize: typography.bodySmall,
+                    },
+                  ]}
+                >
+                  {q.label}
+                </Text>
               </TouchableOpacity>
-            </View>
-
-            {upcoming.length === 0 ? (
-              <Text style={styles.emptyText}>Aucun RDV planifie.</Text>
-            ) : (
-              <View style={styles.appointmentsList}>
-                {upcoming.slice(0, 3).map((rdv) => {
-                  const d = getDoctor(rdv.doctorId);
-
-                  return (
-                    <View key={rdv.id} style={styles.appointmentItem}>
-                      <View style={styles.dayBox}>
-                        <Text style={styles.dayMonth}>
-                          {new Date(rdv.date).toLocaleDateString("fr-FR", {
-                            month: "short",
-                          })}
-                        </Text>
-                        <Text style={styles.dayNumber}>
-                          {new Date(rdv.date).getDate()}
-                        </Text>
-                      </View>
-
-                      <View style={styles.appointmentBody}>
-                        <Text style={styles.appointmentDoctor}>
-                          {d?.firstName} {d?.lastName}
-                        </Text>
-                        <Text style={styles.appointmentMeta}>
-                          {d?.specialty} - {formatTime(rdv.date)}
-                        </Text>
-                      </View>
-
-                      <View style={styles.statusChip}>
-                        <Text style={styles.statusChipText}>{rdv.status}</Text>
-                      </View>
-                    </View>
-                  );
-                })}
-              </View>
-            )}
+            ))}
           </View>
         </View>
-      </View>
-    </SafeScreen>
+
+        {/* Upcoming Appointments */}
+        <View
+          style={[
+            styles.sectionCard,
+            {
+              backgroundColor: COLORS.CARD,
+              borderRadius: borderRadius.md,
+              borderWidth: 1,
+              borderColor: COLORS.BORDER,
+              padding: spacing.lg,
+            },
+          ]}
+        >
+          <View style={[styles.sectionHead, { marginBottom: spacing.md }]}>
+            <Text
+              style={[
+                styles.sectionTitle,
+                {
+                  color: COLORS.TEXT,
+                  fontSize: typography.h5,
+                },
+              ]}
+            >
+              A venir
+            </Text>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("Appointment")}
+            >
+              <Text
+                style={[
+                  styles.sectionLink,
+                  {
+                    color: COLORS.PRIMARY,
+                    fontSize: typography.bodySmall,
+                  },
+                ]}
+              >
+                Tout voir
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {upcoming.length === 0 ? (
+            <Text
+              style={[
+                styles.emptyText,
+                {
+                  color: COLORS.TEXT_MUTED,
+                  fontSize: typography.bodySmall,
+                },
+              ]}
+            >
+              Aucun RDV planifie.
+            </Text>
+          ) : (
+            <View style={[styles.appointmentsList, { gap: spacing.sm }]}>
+              {upcoming.slice(0, 3).map((rdv) => {
+                const d = getDoctor(rdv.doctorId);
+                const statusColors = getStatusColors(rdv.status);
+
+                return (
+                  <View
+                    key={rdv.id}
+                    style={[
+                      styles.appointmentItem,
+                      {
+                        borderWidth: 1,
+                        borderColor: COLORS.BORDER,
+                        borderRadius: borderRadius.md,
+                        padding: spacing.sm,
+                        gap: spacing.sm,
+                      },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.dayBox,
+                        {
+                          width: isSmall ? 44 : 48,
+                          borderRadius: borderRadius.sm,
+                          backgroundColor: COLORS.PRIMARY_SOFT,
+                          paddingVertical: spacing.xs,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.dayMonth,
+                          {
+                            color: COLORS.PRIMARY,
+                            fontSize: typography.caption,
+                          },
+                        ]}
+                      >
+                        {new Date(rdv.date).toLocaleDateString("fr-FR", {
+                          month: "short",
+                        })}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.dayNumber,
+                          {
+                            color: COLORS.PRIMARY,
+                            fontSize: typography.h4,
+                            lineHeight: typography.h4 * 1.1,
+                          },
+                        ]}
+                      >
+                        {new Date(rdv.date).getDate()}
+                      </Text>
+                    </View>
+
+                    <View style={styles.appointmentBody}>
+                      <Text
+                        style={[
+                          styles.appointmentDoctor,
+                          {
+                            color: COLORS.TEXT,
+                            fontSize: typography.bodySmall,
+                          },
+                        ]}
+                      >
+                        {d?.firstName} {d?.lastName}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.appointmentMeta,
+                          {
+                            marginTop: spacing.xs,
+                            color: COLORS.TEXT_MUTED,
+                            fontSize: typography.caption,
+                          },
+                        ]}
+                      >
+                        {d?.specialty} - {formatTime(rdv.date)}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.statusChip,
+                        {
+                          borderRadius: borderRadius.full,
+                          paddingHorizontal: spacing.sm,
+                          paddingVertical: spacing.xs,
+                          backgroundColor: statusColors.bg,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.statusChipText,
+                          {
+                            color: statusColors.text,
+                            fontSize: typography.caption,
+                          },
+                        ]}
+                      >
+                        {statusColors.label}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.BG,
   },
-  hero: {
-    marginTop: 12,
-    backgroundColor: COLORS.PRIMARY,
-    borderRadius: 20,
-    padding: 18,
-  },
+  hero: {},
   heroDate: {
-    color: "rgba(255,255,255,0.88)",
-    fontSize: 12,
     textTransform: "capitalize",
   },
   heroTitle: {
-    marginTop: 4,
-    color: COLORS.WHITE,
-    fontSize: 28,
     fontWeight: "800",
   },
-  heroSubtitle: {
-    marginTop: 6,
-    color: "rgba(255,255,255,0.9)",
-    fontSize: 13,
-    lineHeight: 19,
-    maxWidth: 420,
-  },
+  heroSubtitle: {},
   heroButton: {
-    marginTop: 14,
     alignSelf: "flex-start",
-    backgroundColor: COLORS.WHITE,
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
   },
   heroButtonText: {
-    color: COLORS.PRIMARY,
     fontWeight: "700",
-    fontSize: 13,
   },
   kpiGrid: {
-    marginTop: 14,
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
   },
-  kpiCard: {
-    flexBasis: "48%",
-    flexGrow: 1,
-    backgroundColor: COLORS.CARD,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.BORDER,
-    padding: 12,
-  },
+  kpiCard: {},
   kpiHead: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
+    alignItems: "flex-start",
   },
   kpiLabel: {
-    color: COLORS.MUTED,
-    fontSize: 10,
     fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: 0.2,
@@ -553,172 +885,85 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   kpiIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    backgroundColor: COLORS.PRIMARY_SOFT,
     alignItems: "center",
     justifyContent: "center",
   },
   kpiValue: {
-    color: COLORS.TEXT,
-    fontSize: 22,
     fontWeight: "800",
   },
-  kpiHint: {
-    marginTop: 4,
-    color: COLORS.MUTED,
-    fontSize: 11,
-  },
-  sectionCard: {
-    marginTop: 14,
-    backgroundColor: COLORS.CARD,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.BORDER,
-    padding: 14,
-  },
+  kpiHint: {},
+  sectionCard: {},
   sectionHead: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 10,
   },
   sectionTitle: {
-    color: COLORS.TEXT,
-    fontSize: 17,
     fontWeight: "700",
   },
   sectionLink: {
-    color: COLORS.PRIMARY,
-    fontSize: 12,
     fontWeight: "700",
   },
-  timelineWrap: {
-    gap: 10,
-  },
+  timelineWrap: {},
   timelineItem: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 10,
   },
   timelineIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 3,
   },
   timelineCard: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: COLORS.BORDER,
-    borderRadius: 12,
-    padding: 10,
   },
   timelineRowTop: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: 8,
   },
   timelineTitle: {
     flex: 1,
-    color: COLORS.TEXT,
-    fontSize: 13,
     fontWeight: "700",
   },
   timelineDate: {
-    color: COLORS.MUTED,
-    fontSize: 11,
     fontWeight: "600",
   },
-  timelineSub: {
-    marginTop: 4,
-    color: COLORS.MUTED,
-    fontSize: 12,
-  },
-  sideStack: {
-    marginTop: 2,
-    gap: 0,
-  },
+  timelineSub: {},
   quickGrid: {
-    marginTop: 8,
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
   },
   quickBtn: {
-    flexBasis: "48%",
-    flexGrow: 1,
-    minHeight: 76,
-    borderRadius: 12,
-    padding: 10,
-    gap: 6,
+    justifyContent: "center",
   },
   quickLabel: {
-    fontSize: 13,
     fontWeight: "700",
   },
-  emptyText: {
-    color: COLORS.MUTED,
-    fontSize: 13,
-  },
-  appointmentsList: {
-    marginTop: 2,
-    gap: 10,
-  },
+  emptyText: {},
+  appointmentsList: {},
   appointmentItem: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: COLORS.BORDER,
-    borderRadius: 12,
-    padding: 8,
-    gap: 10,
   },
   dayBox: {
-    width: 48,
-    borderRadius: 10,
-    backgroundColor: COLORS.PRIMARY_SOFT,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 5,
   },
   dayMonth: {
-    color: COLORS.PRIMARY,
-    fontSize: 10,
     textTransform: "uppercase",
     fontWeight: "700",
   },
   dayNumber: {
-    color: COLORS.PRIMARY,
-    fontSize: 19,
     fontWeight: "800",
-    lineHeight: 22,
   },
   appointmentBody: {
     flex: 1,
   },
   appointmentDoctor: {
-    color: COLORS.TEXT,
-    fontSize: 13,
     fontWeight: "700",
   },
-  appointmentMeta: {
-    marginTop: 2,
-    color: COLORS.MUTED,
-    fontSize: 11,
-  },
-  statusChip: {
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    backgroundColor: "#E9F8F1",
-  },
+  appointmentMeta: {},
+  statusChip: {},
   statusChipText: {
-    color: COLORS.SECONDARY,
-    fontSize: 10,
     fontWeight: "700",
   },
 });

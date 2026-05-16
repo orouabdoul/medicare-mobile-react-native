@@ -1,0 +1,116 @@
+═══════════════════════════════════════════════════════════════════════
+  COMMANDES POUR TESTER LE SCANNER QR
+═══════════════════════════════════════════════════════════════════════
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 1 : REDÉMARRER LE SERVEUR                                  │
+└───────────────────────────────────────────────────────────────────┘
+
+Dans votre terminal actuel :
+1. Appuyer sur Ctrl+C pour arrêter le serveur
+2. Copier-coller cette commande :
+
+npm start
+
+3. Attendre que le QR code s'affiche
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 2 : RECHARGER L'APP SUR LE TÉLÉPHONE                       │
+└───────────────────────────────────────────────────────────────────┘
+
+Option A - Avec Expo Go :
+  1. Scanner le QR code avec l'app Expo Go
+  2. Attendre le chargement
+
+Option B - Avec Build Natif :
+  1. Fermer complètement l'app
+  2. Rouvrir l'app
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 3 : TESTER LE SCANNER                                      │
+└───────────────────────────────────────────────────────────────────┘
+
+Dans l'application :
+  1. Se connecter en tant que médecin
+  2. Aller dans "Recherche Patient"
+  3. Cliquer sur le bouton "Scanner QR"
+
+✅ SUCCÈS SI :
+  - Aucune erreur JavaScript
+  - Un écran s'affiche (chargement, permission, ou caméra)
+
+❌ ÉCHEC SI :
+  - Erreur "renderLoading is not a function"
+  - Écran rouge avec stack trace
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ SI ÇA NE FONCTIONNE PAS : NETTOYER LE CACHE                      │
+└───────────────────────────────────────────────────────────────────┘
+
+Copier-coller cette commande :
+
+npx expo start --clear
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ SI ÇA NE FONCTIONNE TOUJOURS PAS : BUILD NATIF                   │
+└───────────────────────────────────────────────────────────────────┘
+
+Pour Android :
+npx expo run:android
+
+Pour iOS :
+npx expo run:ios
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ GÉNÉRER UN QR CODE DE TEST                                       │
+└───────────────────────────────────────────────────────────────────┘
+
+1. Aller sur : https://www.qr-code-generator.com/
+2. Entrer ce texte : MCB-p001-2025
+3. Télécharger le QR code
+4. Scanner avec l'app
+
+✅ RÉSULTAT ATTENDU :
+  - Scan réussi
+  - Navigation vers le dossier de "Alice Martin"
+
+
+═══════════════════════════════════════════════════════════════════════
+  RÉSUMÉ DES COMMANDES
+═══════════════════════════════════════════════════════════════════════
+
+# Démarrage normal
+npm start
+
+# Démarrage avec cache nettoyé
+npx expo start --clear
+
+# Build Android
+npx expo run:android
+
+# Build iOS
+npx expo run:ios
+
+# Réinstaller expo-camera (si nécessaire)
+npx expo install expo-camera
+
+
+═══════════════════════════════════════════════════════════════════════
+  DOCUMENTATION
+═══════════════════════════════════════════════════════════════════════
+
+LIRE_MOI_SCANNER.md          → Guide de démarrage
+QUICK_TEST_SCANNER.md        → Test rapide (5 min)
+TEST_SCANNER_GUIDE.md        → Guide complet
+CORRECTION_FINALE_SCANNER.md → Détails techniques
+RESUME_CORRECTION.txt        → Ce résumé
+
+
+═══════════════════════════════════════════════════════════════════════
+  TEMPS ESTIMÉ : 2-5 MINUTES
+═══════════════════════════════════════════════════════════════════════

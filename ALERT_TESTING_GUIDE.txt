@@ -1,0 +1,295 @@
+═══════════════════════════════════════════════════════════════════════
+  GUIDE DE TEST DU SYSTÈME D'ALERTES
+═══════════════════════════════════════════════════════════════════════
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 1 : REDÉMARRER L'APPLICATION                               │
+└───────────────────────────────────────────────────────────────────┘
+
+Dans votre terminal :
+
+1. Arrêter le serveur (Ctrl+C)
+2. Redémarrer :
+
+npm start
+
+3. Attendre que le serveur démarre
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 2 : TESTER SUR L'ÉCRAN DE CONNEXION                        │
+└───────────────────────────────────────────────────────────────────┘
+
+1. Ouvrir l'application sur votre téléphone
+2. Aller sur l'écran de connexion
+3. Tester les alertes :
+
+   Test 1 : Champs vides
+   ─────────────────────
+   - Laisser email et mot de passe vides
+   - Cliquer sur "Se connecter"
+   ✅ RÉSULTAT ATTENDU : Alerte d'erreur rouge avec message
+
+   Test 2 : Mot de passe incorrect
+   ────────────────────────────────
+   - Email : patient@demo
+   - Mot de passe : wrong
+   - Cliquer sur "Se connecter"
+   ✅ RÉSULTAT ATTENDU : Alerte d'erreur rouge
+
+   Test 3 : Connexion réussie
+   ──────────────────────────
+   - Email : patient@demo
+   - Mot de passe : demo
+   - Cliquer sur "Se connecter"
+   ✅ RÉSULTAT ATTENDU : Alerte de succès verte avec auto-close
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 3 : VÉRIFIER LES ANIMATIONS                                │
+└───────────────────────────────────────────────────────────────────┘
+
+Pour chaque alerte, vérifier :
+
+✅ Animation d'entrée :
+   - L'overlay apparaît en fondu
+   - L'alerte apparaît avec un effet de zoom (scale)
+   - L'animation est fluide (pas de saccades)
+
+✅ Animation de sortie :
+   - L'alerte disparaît avec un effet de zoom inverse
+   - L'overlay disparaît en fondu
+   - La transition est fluide
+
+✅ Auto-close (pour les alertes de succès) :
+   - L'alerte se ferme automatiquement après 2 secondes
+   - L'animation de sortie se déclenche
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 4 : VÉRIFIER LE DESIGN                                     │
+└───────────────────────────────────────────────────────────────────┘
+
+Pour chaque type d'alerte :
+
+✅ Alerte de Succès (Verte)
+   - Icône : ✅ check-circle verte
+   - Fond de l'icône : Vert clair
+   - Bouton : Vert
+   - Coins arrondis
+   - Ombre élégante
+
+✅ Alerte d'Erreur (Rouge)
+   - Icône : ❌ alert-circle rouge
+   - Fond de l'icône : Rouge clair
+   - Bouton : Rouge
+   - Coins arrondis
+   - Ombre élégante
+
+✅ Général
+   - Texte lisible
+   - Espacements harmonieux
+   - Responsive (s'adapte à l'écran)
+   - Overlay semi-transparent
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 5 : TESTER LA RESPONSIVITÉ                                 │
+└───────────────────────────────────────────────────────────────────┘
+
+Tester sur différents appareils :
+
+✅ Petit smartphone (< 375px)
+   - L'alerte s'affiche correctement
+   - Le texte est lisible
+   - Les boutons sont accessibles
+
+✅ Smartphone moyen (375-414px)
+   - L'alerte est bien centrée
+   - Les proportions sont bonnes
+
+✅ Grand smartphone (> 414px)
+   - L'alerte ne dépasse pas 400px de largeur
+   - Bien centrée
+
+✅ Tablette
+   - L'alerte reste à une taille raisonnable
+   - Bien centrée
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 6 : TESTER LES INTERACTIONS                                │
+└───────────────────────────────────────────────────────────────────┘
+
+✅ Clic sur le bouton "OK"
+   - L'alerte se ferme
+   - L'animation de sortie se déclenche
+
+✅ Clic sur l'overlay (fond sombre)
+   - L'alerte se ferme
+   - L'animation de sortie se déclenche
+
+✅ Bouton retour Android
+   - L'alerte se ferme
+   - L'animation de sortie se déclenche
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 7 : TESTER SUR ANDROID ET iOS                              │
+└───────────────────────────────────────────────────────────────────┘
+
+✅ Android
+   - Animations fluides
+   - Design correct
+   - Bouton retour fonctionne
+   - Pas de crash
+
+✅ iOS
+   - Animations fluides
+   - Design correct
+   - Safe area respectée
+   - Pas de crash
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ ÉTAPE 8 : TESTER L'ÉCRAN DE DÉMONSTRATION (OPTIONNEL)            │
+└───────────────────────────────────────────────────────────────────┘
+
+Pour tester tous les types d'alertes :
+
+1. Copier ALERT_DEMO_SCREEN.tsx dans app/demo/
+2. Ajouter la route dans la navigation
+3. Naviguer vers l'écran de démo
+4. Tester tous les boutons
+
+Types d'alertes à tester :
+- ✅ Succès simple
+- ✅ Succès avec auto-close 5s
+- ✅ Succès sans auto-close
+- ❌ Erreur simple
+- ❌ Erreur de validation
+- ❌ Erreur réseau
+- ⚠️ Avertissement simple
+- ⚠️ Session expire
+- ℹ️ Information simple
+- ℹ️ Mise à jour
+- ❓ Confirmation simple
+- ❓ Supprimer
+- ❓ Déconnexion
+- 🎨 Icône personnalisée
+- 🎨 Boutons multiples
+- 🎨 Bouton destructif
+- 🎬 Séquence de test
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ CHECKLIST DE VALIDATION                                          │
+└───────────────────────────────────────────────────────────────────┘
+
+Cocher chaque élément testé :
+
+Design
+─────
+☐ Coins arrondis
+☐ Ombres élégantes
+☐ Couleurs harmonieuses
+☐ Icônes visibles
+☐ Texte lisible
+☐ Espacements corrects
+
+Animations
+──────────
+☐ Animation d'entrée fluide
+☐ Animation de sortie fluide
+☐ Overlay synchronisé
+☐ Pas de saccades
+☐ Auto-close fonctionne
+
+Interactions
+────────────
+☐ Bouton "OK" fonctionne
+☐ Clic sur overlay fonctionne
+☐ Bouton retour Android fonctionne
+☐ Callbacks exécutés
+
+Responsive
+──────────
+☐ Petit smartphone
+☐ Smartphone moyen
+☐ Grand smartphone
+☐ Tablette
+
+Plateformes
+───────────
+☐ Android
+☐ iOS
+
+Fonctionnalités
+───────────────
+☐ Alerte Success
+☐ Alerte Error
+☐ Alerte Warning
+☐ Alerte Info
+☐ Alerte Confirm
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ PROBLÈMES COURANTS ET SOLUTIONS                                  │
+└───────────────────────────────────────────────────────────────────┘
+
+❌ L'alerte ne s'affiche pas
+   Solution : Vérifier que AlertProvider est dans _layout.tsx
+
+❌ Erreur "useAlert must be used within an AlertProvider"
+   Solution : S'assurer que le composant est enfant de AlertProvider
+
+❌ Les animations sont saccadées
+   Solution : Tester sur un appareil réel (pas simulateur)
+
+❌ L'alerte ne se ferme pas
+   Solution : Vérifier les callbacks et la logique de fermeture
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ COMMANDES UTILES                                                 │
+└───────────────────────────────────────────────────────────────────┘
+
+# Redémarrer avec cache nettoyé
+npx expo start --clear
+
+# Build Android
+npx expo run:android
+
+# Build iOS
+npx expo run:ios
+
+# Voir les logs
+npx react-native log-android
+npx react-native log-ios
+
+
+┌───────────────────────────────────────────────────────────────────┐
+│ DOCUMENTATION                                                     │
+└───────────────────────────────────────────────────────────────────┘
+
+ALERT_SYSTEM_GUIDE.md          → Guide complet
+ALERT_MIGRATION_GUIDE.md       → Guide de migration
+ALERT_SYSTEM_README.md         → Vue d'ensemble
+ALERT_SYSTEM_SUMMARY.md        → Résumé exécutif
+ALERT_TESTING_GUIDE.txt        → Ce fichier
+
+
+═══════════════════════════════════════════════════════════════════════
+  RÉSULTAT ATTENDU
+═══════════════════════════════════════════════════════════════════════
+
+Si tous les tests passent :
+✅ Le système d'alertes fonctionne correctement
+✅ Le design est moderne et élégant
+✅ Les animations sont fluides
+✅ L'expérience utilisateur est améliorée
+✅ Prêt pour la migration des autres fichiers
+
+═══════════════════════════════════════════════════════════════════════
+  TEMPS ESTIMÉ : 15-20 MINUTES
+═══════════════════════════════════════════════════════════════════════

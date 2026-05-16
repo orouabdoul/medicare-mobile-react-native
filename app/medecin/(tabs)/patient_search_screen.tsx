@@ -5,27 +5,17 @@ import React, { useMemo, useState } from "react";
 import {
     Alert,
     Modal,
-    Pressable,
     ScrollView,
     StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
-    View,
+    View
 } from "react-native";
+import { QRScanner } from "../../../components/QRScanner";
 import { useResponsiveLayout } from "../../../hooks/use-responsive-layout";
 import { PATIENTS, calcAge } from "../../../src/data/mock";
-
-const COLORS = {
-  primary: "#1A6B8A",
-  primarySoft: "#EAF4F7",
-  bg: "#F7F9FC",
-  card: "#FFFFFF",
-  text: "#1C2B3A",
-  muted: "#8A9BB0",
-  border: "#E8EDF2",
-  white: "#FFFFFF",
-};
+import { COLORS } from "../../../theme/colors";
 
 function initialsOf(name: string) {
   const parts = name.split(" ").filter(Boolean);
@@ -40,7 +30,7 @@ function genderLabel(sex: "M" | "F") {
 
 export default function RecherchePatient() {
   const navigation = useNavigation<any>();
-  const { contentWidth, horizontalPadding } = useResponsiveLayout();
+  const { contentWidth, horizontalPadding, spacing, typography, borderRadius, iconSizes } = useResponsiveLayout();
   const [query, setQuery] = useState("");
   const [scanOpen, setScanOpen] = useState(false);
 
@@ -87,13 +77,47 @@ export default function RecherchePatient() {
     }
   };
 
-  const handleScanQR = () => {
-    // Placeholder for QR scan functionality
-    Alert.alert(
-      "Scanner QR",
-      "La fonctionnalité de scan QR sera intégrée prochainement.",
-      [{ text: "OK" }],
-    );
+  const handleScanSuccess = (data: string) => {
+    try {
+      // Parser les données du QR code
+      // Format attendu: "MCB-{patientId}-2025" ou juste l'ID patient
+      let patientId = data;
+
+      // Si le format est MCB-xxx-2025, extraire l'ID
+      const match = data.match(/MCB-([a-zA-Z0-9]+)-\d{4}/i);
+      if (match) {
+        patientId = match[1].toLowerCase();
+      }
+
+      // Vérifier si le patient existe
+      const patient = PATIENTS.find(p => p.id === patientId);
+      
+      if (patient) {
+        setScanOpen(false);
+        // Naviguer vers le dossier patient
+        setTimeout(() => {
+          handleAccessFile(patientId);
+        }, 300);
+      } else {
+        setScanOpen(false);
+        Alert.alert(
+          'Patient non trouvé',
+          `Aucun patient trouvé avec l'identifiant: ${patientId}`,
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (error) {
+      console.error('Error processing QR code:', error);
+      setScanOpen(false);
+      Alert.alert(
+        'Erreur',
+        'Impossible de lire le QR code. Veuillez réessayer.',
+        [{ text: 'OK' }]
+      );
+    }
+  };
+
+  const handleCloseScan = () => {
     setScanOpen(false);
   };
 
@@ -219,63 +243,16 @@ export default function RecherchePatient() {
       {/* QR Scan Modal */}
       <Modal
         visible={scanOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setScanOpen(false)}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={handleCloseScan}
       >
-        <View style={styles.modalOverlay}>
-          <Pressable
-            style={styles.modalBackdrop}
-            onPress={() => setScanOpen(false)}
-          />
-
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Scanner le QR code patient</Text>
-              <TouchableOpacity onPress={() => setScanOpen(false)}>
-                <MaterialCommunityIcons
-                  name="close"
-                  size={24}
-                  color={COLORS.text}
-                />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.scanPlaceholder}>
-              <View style={styles.scanFrame}>
-                <View style={styles.scanCorner} />
-                <View style={[styles.scanCorner, styles.scanCornerTR]} />
-                <View style={[styles.scanCorner, styles.scanCornerBL]} />
-                <View style={[styles.scanCorner, styles.scanCornerBR]} />
-              </View>
-              <MaterialCommunityIcons
-                name="qrcode-scan"
-                size={48}
-                color={COLORS.primary}
-              />
-            </View>
-
-            <Text style={styles.scanHelp}>
-              Pointez la caméra vers le QR code du patient pour accéder à son
-              dossier.
-            </Text>
-
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() => setScanOpen(false)}
-              >
-                <Text style={styles.cancelButtonText}>Annuler</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.primaryButton}
-                onPress={handleScanQR}
-              >
-                <Text style={styles.primaryButtonText}>Scan</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
+        <QRScanner
+          onScanSuccess={handleScanSuccess}
+          onClose={handleCloseScan}
+          title="Scanner le QR code patient"
+          subtitle="Pointez la caméra vers le QR code du patient"
+        />
       </Modal>
     </ScrollView>
   );
@@ -284,7 +261,7 @@ export default function RecherchePatient() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.bg,
+    backgroundColor: COLORS.BG,
   },
 
   header: {
@@ -293,12 +270,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "800",
-    color: COLORS.text,
+    color: COLORS.TEXT,
   },
   headerSubtitle: {
     marginTop: 4,
     fontSize: 14,
-    color: COLORS.muted,
+    color: COLORS.TEXT_MUTED,
     lineHeight: 20,
   },
 
@@ -306,8 +283,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderColor: COLORS.BORDER,
+    backgroundColor: COLORS.CARD,
     padding: 12,
     flexDirection: "row",
     gap: 10,
@@ -319,7 +296,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: COLORS.BORDER,
     backgroundColor: "#FAFCFD",
     paddingHorizontal: 10,
   },
@@ -330,13 +307,13 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 44,
     fontSize: 14,
-    color: COLORS.text,
+    color: COLORS.TEXT,
   },
   scanButton: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.white,
+    borderColor: COLORS.BORDER,
+    backgroundColor: COLORS.WHITE,
     paddingHorizontal: 12,
     paddingVertical: 10,
     flexDirection: "row",
@@ -346,7 +323,7 @@ const styles = StyleSheet.create({
   scanButtonText: {
     fontSize: 12,
     fontWeight: "700",
-    color: COLORS.primary,
+    color: COLORS.PRIMARY,
   },
 
   resultsList: {
@@ -355,8 +332,8 @@ const styles = StyleSheet.create({
   resultCard: {
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderColor: COLORS.BORDER,
+    backgroundColor: COLORS.CARD,
     padding: 12,
   },
   resultContent: {
@@ -365,20 +342,20 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: COLORS.BORDER,
   },
   avatarCircle: {
     height: 50,
     width: 50,
     borderRadius: 25,
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: COLORS.PRIMARY_SOFT,
     alignItems: "center",
     justifyContent: "center",
   },
   avatarText: {
     fontSize: 14,
     fontWeight: "800",
-    color: COLORS.primary,
+    color: COLORS.PRIMARY,
   },
   patientInfo: {
     flex: 1,
@@ -387,21 +364,21 @@ const styles = StyleSheet.create({
   patientName: {
     fontSize: 15,
     fontWeight: "700",
-    color: COLORS.text,
+    color: COLORS.TEXT,
   },
   patientDetails: {
     marginTop: 2,
     fontSize: 12,
-    color: COLORS.muted,
+    color: COLORS.TEXT_MUTED,
   },
   patientId: {
     marginTop: 2,
     fontSize: 11,
-    color: COLORS.muted,
+    color: COLORS.TEXT_MUTED,
   },
   accessButton: {
     borderRadius: 999,
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.PRIMARY,
     paddingHorizontal: 16,
     paddingVertical: 10,
     alignItems: "center",
@@ -409,14 +386,14 @@ const styles = StyleSheet.create({
   accessButtonText: {
     fontSize: 12,
     fontWeight: "700",
-    color: COLORS.white,
+    color: COLORS.WHITE,
   },
 
   emptyCard: {
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderColor: COLORS.BORDER,
+    backgroundColor: COLORS.CARD,
     paddingVertical: 28,
     alignItems: "center",
     gap: 8,
@@ -424,11 +401,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 15,
     fontWeight: "700",
-    color: COLORS.text,
+    color: COLORS.TEXT,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: COLORS.muted,
+    color: COLORS.TEXT_MUTED,
     textAlign: "center",
     maxWidth: 280,
   },
@@ -437,7 +414,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderStyle: "dashed",
-    borderColor: COLORS.border,
+    borderColor: COLORS.BORDER,
     backgroundColor: "#FAFCFD",
     paddingVertical: 40,
     alignItems: "center",
@@ -445,129 +422,6 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     fontSize: 14,
-    color: COLORS.muted,
-  },
-
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  modalContent: {
-    backgroundColor: COLORS.card,
-    borderRadius: 18,
-    width: "90%",
-    maxWidth: 320,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    gap: 12,
-  },
-  modalHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  modalTitle: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: COLORS.text,
-  },
-  scanPlaceholder: {
-    height: 240,
-    borderRadius: 14,
-    backgroundColor: "#0A1F2E",
-    justifyContent: "center",
-    alignItems: "center",
-    marginVertical: 12,
-  },
-  scanFrame: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: 14,
-  },
-  scanCorner: {
-    position: "absolute",
-    height: 24,
-    width: 24,
-    borderTopWidth: 2,
-    borderLeftWidth: 2,
-    borderTopColor: COLORS.primary,
-    borderLeftColor: COLORS.primary,
-    top: 12,
-    left: 12,
-    borderTopLeftRadius: 4,
-  },
-  scanCornerTR: {
-    left: undefined,
-    right: 12,
-    borderLeftWidth: 0,
-    borderRightWidth: 2,
-    borderRightColor: COLORS.primary,
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 4,
-  },
-  scanCornerBL: {
-    top: undefined,
-    bottom: 12,
-    borderTopWidth: 0,
-    borderBottomWidth: 2,
-    borderBottomColor: COLORS.primary,
-    borderLeftWidth: 2,
-    borderLeftColor: COLORS.primary,
-    borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 4,
-  },
-  scanCornerBR: {
-    top: undefined,
-    left: undefined,
-    right: 12,
-    bottom: 12,
-    borderTopWidth: 0,
-    borderBottomWidth: 2,
-    borderRightWidth: 2,
-    borderBottomColor: COLORS.primary,
-    borderRightColor: COLORS.primary,
-    borderTopLeftRadius: 0,
-    borderBottomRightRadius: 4,
-  },
-  scanHelp: {
-    fontSize: 13,
-    color: COLORS.muted,
-    textAlign: "center",
-    lineHeight: 18,
-  },
-  modalButtons: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 12,
-  },
-  cancelButton: {
-    flex: 1,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  cancelButtonText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: COLORS.text,
-  },
-  primaryButton: {
-    flex: 1,
-    borderRadius: 999,
-    backgroundColor: COLORS.primary,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  primaryButtonText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: COLORS.white,
+    color: COLORS.TEXT_MUTED,
   },
 });

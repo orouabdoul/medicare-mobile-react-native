@@ -1,16 +1,16 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import React, { useMemo, useState } from "react";
 import {
-  Alert,
-  Modal,
-  Share,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Modal,
+    Share,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { SafeScreen } from "../../../components/SafeScreen";
+import { useAlert } from "../../../contexts/AlertContext";
 
 type AccessLevel = "lecture" | "ecriture";
 type QrStatus = "actif" | "revoque" | "expire";
@@ -53,6 +53,7 @@ const generateToken = () =>
 const getQrUrl = (token: string) => `https://medicare.bj/access/${token}`;
 
 export default function QRCodeScreen() {
+  const alert = useAlert();
   const [duration, setDuration] = useState("24");
   const [level, setLevel] = useState<AccessLevel>("lecture");
   const [history, setHistory] = useState<QrEntry[]>([
@@ -84,7 +85,13 @@ export default function QRCodeScreen() {
 
     setActive(entry);
     setHistory((prev) => [entry, ...prev]);
-    Alert.alert("Nouveau QR genere", `Valide ${duration}h en ${level}.`);
+    
+    // Alerte de succès avec auto-close
+    alert.showSuccess(
+      "Nouveau QR généré",
+      `Valide ${duration}h en ${level === "lecture" ? "lecture seule" : "lecture + écriture"}.`,
+      3000 // Auto-close après 3 secondes
+    );
   };
 
   const handleRevoke = (id?: string) => {
@@ -101,7 +108,11 @@ export default function QRCodeScreen() {
       setActive(null);
     }
 
-    Alert.alert("QR revoque", "L'acces via ce code est desormais bloque.");
+    // Alerte d'avertissement pour la révocation
+    alert.showWarning(
+      "QR révoqué",
+      "L'accès via ce code est désormais bloqué."
+    );
   };
 
   const handleShare = async () => {

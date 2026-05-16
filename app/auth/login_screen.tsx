@@ -1,39 +1,40 @@
 import { useRouter } from "expo-router";
+import { ArrowRight, ShieldCheck, Stethoscope, User } from "lucide-react-native";
 import React, { useState } from "react";
 import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
+import { useAlert } from "../../contexts/AlertContext";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
-import { ArrowRight, Stethoscope, ShieldCheck, User } from "lucide-react-native";
-
-const COLORS = {
-  PRIMARY: "#1A6B8A",
-  PRIMARY_DARK: "#155974",
-  PRIMARY_LIGHT: "#EAF4F7",
-  BG: "#F7FAFC",
-  CARD: "#FFFFFF",
-  TEXT: "#1C2B3A",
-  MUTED: "#8A9BB0",
-  BORDER: "#E8EDF2",
-  SUCCESS: "#2ECC8A",
-};
+import { COLORS } from "../../theme/colors";
 
 const DEMO_PASSWORD = "demo";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { contentWidth, horizontalPadding, isTablet } = useResponsiveLayout();
+  const alert = useAlert();
+  const { 
+    contentWidth, 
+    horizontalPadding, 
+    verticalPadding,
+    isTablet, 
+    isSmall,
+    spacing, 
+    typography, 
+    borderRadius,
+    componentHeights,
+    iconSizes,
+  } = useResponsiveLayout();
 
   const [email, setEmail] = useState("patient@demo");
   const [password, setPassword] = useState(DEMO_PASSWORD);
@@ -43,18 +44,18 @@ export default function LoginScreen() {
     const cleanPassword = password.trim();
 
     if (!cleanEmail || !cleanPassword) {
-      Alert.alert("Erreur", "Veuillez remplir l'email et le mot de passe.");
+      alert.showError("Erreur", "Veuillez remplir l'email et le mot de passe.");
       return;
     }
 
     // Simulation de connexion (logique adaptée du snippet web)
     // En production, on utiliserait useAuth() et login(email, password)
     if (cleanPassword !== DEMO_PASSWORD) {
-      Alert.alert("Connexion impossible", "Mot de passe invalide.");
+      alert.showError("Connexion impossible", "Mot de passe invalide.");
       return;
     }
 
-    Alert.alert("Connexion réussie", "Bienvenue sur MediCare BJ.");
+    alert.showSuccess("Connexion réussie", "Bienvenue sur MediCare BJ.");
 
     const dest = cleanEmail.includes("medecin") ? "/medecin"
       : cleanEmail.includes("admin") ? "/admin"
@@ -70,7 +71,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.flex}
+      style={[styles.flex, { backgroundColor: COLORS.BG }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <StatusBar barStyle="dark-content" />
@@ -78,41 +79,104 @@ export default function LoginScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.page,
-          { paddingHorizontal: horizontalPadding, paddingVertical: 20 },
+          { 
+            paddingHorizontal: horizontalPadding, 
+            paddingVertical: verticalPadding,
+          },
         ]}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <View
           style={[
             styles.shell,
             {
-              width: contentWidth,
-              maxWidth: 980,
+              width: '100%',
+              maxWidth: isTablet ? 980 : contentWidth,
               flexDirection: isTablet ? "row" : "column",
+              borderRadius: borderRadius.xl,
             },
           ]}
         >
           {/* Colonne Formulaire */}
-          <View style={[styles.formPane, isTablet && styles.formPaneTablet]}>
-            <View style={styles.logoRow}>
-              <View style={styles.logoCircle}>
-                <Text style={styles.logoCross}>✚</Text>
+          <View style={[
+            styles.formPane, 
+            { 
+              paddingHorizontal: isTablet ? spacing.xxxl : spacing.lg,
+              paddingVertical: isTablet ? spacing.xxxl : spacing.xl,
+            }
+          ]}>
+            <View style={[styles.logoRow, { marginBottom: spacing.md }]}>
+              <View style={[
+                styles.logoCircle,
+                {
+                  width: isSmall ? 30 : 34,
+                  height: isSmall ? 30 : 34,
+                  borderRadius: isSmall ? 15 : 17,
+                  backgroundColor: COLORS.PRIMARY_SOFT,
+                  marginRight: spacing.sm,
+                }
+              ]}>
+                <Text style={[
+                  styles.logoCross,
+                  { 
+                    color: COLORS.PRIMARY,
+                    fontSize: isSmall ? typography.body : typography.bodyLarge,
+                  }
+                ]}>✚</Text>
               </View>
-              <Text style={styles.logoText}>MediCare BJ</Text>
+              <Text style={[
+                styles.logoText,
+                { 
+                  color: COLORS.PRIMARY,
+                  fontSize: typography.button,
+                }
+              ]}>MediCare BJ</Text>
             </View>
 
-            <Text style={styles.title}>Bienvenue</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[
+              styles.title,
+              { 
+                color: COLORS.TEXT,
+                fontSize: isSmall ? typography.h3 : typography.h2,
+              }
+            ]}>Bienvenue</Text>
+            <Text style={[
+              styles.subtitle,
+              { 
+                color: COLORS.TEXT_MUTED,
+                fontSize: typography.bodySmall,
+                marginTop: spacing.xs,
+              }
+            ]}>
               Connectez-vous à votre carnet de soins.
             </Text>
 
-            <View style={styles.form}>
+            <View style={[styles.form, { marginTop: spacing.xl, gap: spacing.md }]}>
               <View>
-                <Text style={styles.label}>Email</Text>
+                <Text style={[
+                  styles.label,
+                  { 
+                    color: COLORS.TEXT,
+                    fontSize: typography.bodySmall,
+                    marginBottom: spacing.xs,
+                  }
+                ]}>Email</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: COLORS.BORDER,
+                      backgroundColor: COLORS.WHITE,
+                      borderRadius: borderRadius.md,
+                      paddingHorizontal: spacing.md,
+                      height: componentHeights.input,
+                      color: COLORS.TEXT,
+                      fontSize: typography.body,
+                    }
+                  ]}
                   placeholder="vous@email.com"
-                  placeholderTextColor={COLORS.MUTED}
+                  placeholderTextColor={COLORS.TEXT_MUTED}
                   autoCapitalize="none"
                   keyboardType="email-address"
                   value={email}
@@ -121,14 +185,40 @@ export default function LoginScreen() {
               </View>
 
               <View>
-                <View style={styles.passwordHeader}>
-                  <Text style={styles.label}>Mot de passe</Text>
+                <View style={[
+                  styles.passwordHeader,
+                  { marginBottom: spacing.xs }
+                ]}>
+                  <Text style={[
+                    styles.label,
+                    { 
+                      color: COLORS.TEXT,
+                      fontSize: typography.bodySmall,
+                    }
+                  ]}>Mot de passe</Text>
                   <Pressable>
-                    <Text style={styles.forgot}>Oublié ?</Text>
+                    <Text style={[
+                      styles.forgot,
+                      { 
+                        fontSize: typography.caption,
+                        color: COLORS.PRIMARY,
+                      }
+                    ]}>Oublié ?</Text>
                   </Pressable>
                 </View>
                 <TextInput
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: COLORS.BORDER,
+                      backgroundColor: COLORS.WHITE,
+                      borderRadius: borderRadius.md,
+                      paddingHorizontal: spacing.md,
+                      height: componentHeights.input,
+                      color: COLORS.TEXT,
+                      fontSize: typography.body,
+                    }
+                  ]}
                   secureTextEntry
                   value={password}
                   onChangeText={setPassword}
@@ -136,169 +226,256 @@ export default function LoginScreen() {
               </View>
 
               <TouchableOpacity
-                style={styles.submitButton}
+                style={[
+                  styles.submitButton,
+                  {
+                    backgroundColor: COLORS.PRIMARY,
+                    borderRadius: borderRadius.md,
+                    height: componentHeights.button,
+                    gap: spacing.sm,
+                  }
+                ]}
                 activeOpacity={0.9}
                 onPress={submit}
               >
-                <Text style={styles.submitText}>Se connecter</Text>
-                <ArrowRight color={COLORS.CARD} size={18} />
+                <Text style={[
+                  styles.submitText,
+                  { 
+                    color: COLORS.WHITE,
+                    fontSize: typography.button,
+                  }
+                ]}>Se connecter</Text>
+                <ArrowRight color={COLORS.WHITE} size={iconSizes.sm} />
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.registerPrompt}>
+            <Text style={[
+              styles.registerPrompt,
+              { 
+                marginTop: spacing.lg,
+                fontSize: typography.bodySmall,
+                color: COLORS.TEXT_MUTED,
+              }
+            ]}>
               Pas encore de compte ?{" "}
               <Text
-                style={styles.registerLink}
+                style={[styles.registerLink, { color: COLORS.PRIMARY }]}
                 onPress={() => router.push("/auth/register_screen")}
               >
                 S'inscrire
               </Text>
             </Text>
 
-            <View style={styles.demoCard}>
-              <Text style={styles.demoTitle}>COMPTES</Text>
+            <View style={[
+              styles.demoCard,
+              {
+                marginTop: spacing.lg,
+                borderColor: COLORS.BORDER,
+                borderRadius: borderRadius.lg,
+                padding: spacing.md,
+              }
+            ]}>
+              <Text style={[
+                styles.demoTitle,
+                { 
+                  color: COLORS.TEXT_MUTED,
+                  fontSize: typography.caption,
+                  marginBottom: spacing.sm,
+                }
+              ]}>COMPTES DÉMO</Text>
 
-              <View style={styles.demoGrid}>
+              <View style={[styles.demoGrid, { gap: spacing.sm }]}>
                 <DemoBtn
                   icon={User}
                   label="Patient"
                   onPress={() => fillDemo("patient")}
+                  spacing={spacing}
+                  borderRadius={borderRadius}
+                  typography={typography}
+                  iconSize={iconSizes.sm}
                 />
                 <DemoBtn
                   icon={Stethoscope}
                   label="Médecin"
                   onPress={() => fillDemo("medecin")}
+                  spacing={spacing}
+                  borderRadius={borderRadius}
+                  typography={typography}
+                  iconSize={iconSizes.sm}
                 />
                 <DemoBtn
                   icon={ShieldCheck}
                   label="Admin"
                   onPress={() => fillDemo("admin")}
+                  spacing={spacing}
+                  borderRadius={borderRadius}
+                  typography={typography}
+                  iconSize={iconSizes.sm}
                 />
               </View>
             </View>
           </View>
 
           {/* Colonne Illustration (Masquée sur petit mobile si pas tablette) */}
-          <View
-            style={[
+          {isTablet && (
+            <View style={[
               styles.illustrationPane,
-              !isTablet && styles.illustrationMobile,
-            ]}
-          >
-            <View style={styles.dotPattern} />
+              {
+                backgroundColor: COLORS.PRIMARY_DARK,
+                padding: spacing.xxl,
+              }
+            ]}>
+              <View style={styles.dotPattern} />
 
-            <View style={styles.illustrationContent}>
-              <View style={styles.svgWrap}>
-                <View style={styles.glowLeft} />
-                <View style={styles.glowRight} />
+              <View style={styles.illustrationContent}>
+                <View style={[styles.svgWrap, { marginBottom: spacing.lg }]}>
+                  <View style={styles.glowLeft} />
+                  <View style={styles.glowRight} />
 
-                <Svg width={220} height={220} viewBox="0 0 400 400">
-                  <Circle
-                    cx="200"
-                    cy="200"
-                    r="180"
-                    fill="#FFFFFF"
-                    opacity={0.1}
-                  />
-                  <Circle
-                    cx="200"
-                    cy="200"
-                    r="140"
-                    fill="#FFFFFF"
-                    opacity={0.15}
-                  />
+                  <Svg width={220} height={220} viewBox="0 0 400 400">
+                    <Circle
+                      cx="200"
+                      cy="200"
+                      r="180"
+                      fill="#FFFFFF"
+                      opacity={0.1}
+                    />
+                    <Circle
+                      cx="200"
+                      cy="200"
+                      r="140"
+                      fill="#FFFFFF"
+                      opacity={0.15}
+                    />
 
-                  <Rect
-                    x="185"
-                    y="140"
-                    width="30"
-                    height="120"
-                    rx="8"
-                    fill="#FFFFFF"
-                  />
-                  <Rect
-                    x="140"
-                    y="185"
-                    width="120"
-                    height="30"
-                    rx="8"
-                    fill="#FFFFFF"
-                  />
-                  <Circle cx="200" cy="200" r="28" fill={COLORS.PRIMARY} />
-                  <Path
-                    d="M190 200 L196 206 L210 192"
-                    stroke="#FFFFFF"
-                    strokeWidth={4}
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                    <Rect
+                      x="185"
+                      y="140"
+                      width="30"
+                      height="120"
+                      rx="8"
+                      fill="#FFFFFF"
+                    />
+                    <Rect
+                      x="140"
+                      y="185"
+                      width="120"
+                      height="30"
+                      rx="8"
+                      fill="#FFFFFF"
+                    />
+                    <Circle cx="200" cy="200" r="28" fill={COLORS.PRIMARY} />
+                    <Path
+                      d="M190 200 L196 206 L210 192"
+                      stroke="#FFFFFF"
+                      strokeWidth={4}
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
 
-                  <Circle
-                    cx="80"
-                    cy="100"
-                    r="10"
-                    fill="#FFFFFF"
-                    opacity={0.4}
-                  />
-                  <Circle
-                    cx="320"
-                    cy="120"
-                    r="8"
-                    fill="#FFFFFF"
-                    opacity={0.4}
-                  />
-                  <Circle
-                    cx="100"
-                    cy="300"
-                    r="9"
-                    fill="#FFFFFF"
-                    opacity={0.4}
-                  />
-                  <Circle
-                    cx="300"
-                    cy="280"
-                    r="11"
-                    fill="#FFFFFF"
-                    opacity={0.4}
-                  />
+                    <Circle
+                      cx="80"
+                      cy="100"
+                      r="10"
+                      fill="#FFFFFF"
+                      opacity={0.4}
+                    />
+                    <Circle
+                      cx="320"
+                      cy="120"
+                      r="8"
+                      fill="#FFFFFF"
+                      opacity={0.4}
+                    />
+                    <Circle
+                      cx="100"
+                      cy="300"
+                      r="9"
+                      fill="#FFFFFF"
+                      opacity={0.4}
+                    />
+                    <Circle
+                      cx="300"
+                      cy="280"
+                      r="11"
+                      fill="#FFFFFF"
+                      opacity={0.4}
+                    />
 
-                  <Line
-                    x1="80"
-                    y1="100"
-                    x2="140"
-                    y2="140"
-                    stroke="#FFFFFF"
-                    strokeWidth={2}
-                    opacity={0.2}
-                    strokeDasharray="4 4"
-                  />
-                  <Line
-                    x1="320"
-                    y1="120"
-                    x2="260"
-                    y2="160"
-                    stroke="#FFFFFF"
-                    strokeWidth={2}
-                    opacity={0.2}
-                    strokeDasharray="4 4"
-                  />
-                </Svg>
-              </View>
+                    <Line
+                      x1="80"
+                      y1="100"
+                      x2="140"
+                      y2="140"
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                      opacity={0.2}
+                      strokeDasharray="4 4"
+                    />
+                    <Line
+                      x1="320"
+                      y1="120"
+                      x2="260"
+                      y2="160"
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                      opacity={0.2}
+                      strokeDasharray="4 4"
+                    />
+                  </Svg>
+                </View>
 
-              <Text style={styles.heroTitle}>Votre santé, simplifiée.</Text>
-              <Text style={styles.heroText}>
-                Un dossier médical sécurisé, accessible partout, partagé en un
-                scan.
-              </Text>
+                <Text style={[
+                  styles.heroTitle,
+                  { 
+                    color: COLORS.WHITE,
+                    fontSize: typography.h3,
+                  }
+                ]}>Votre santé, simplifiée.</Text>
+                <Text style={[
+                  styles.heroText,
+                  { 
+                    marginTop: spacing.sm,
+                    fontSize: typography.bodySmall,
+                  }
+                ]}>
+                  Un dossier médical sécurisé, accessible partout, partagé en un
+                  scan.
+                </Text>
 
-              <View style={styles.badgesRow}>
-                <Badge icon={ShieldCheck} label="Sécurisé" />
-                <Badge icon={Stethoscope} label="Professionnel" />
-                <Badge icon="cellphone" label="Mobile" />
+                <View style={[
+                  styles.badgesRow,
+                  { 
+                    marginTop: spacing.lg,
+                    gap: spacing.sm,
+                  }
+                ]}>
+                  <Badge 
+                    icon={ShieldCheck} 
+                    label="Sécurisé" 
+                    spacing={spacing}
+                    typography={typography}
+                    iconSize={iconSizes.xs}
+                  />
+                  <Badge 
+                    icon={Stethoscope} 
+                    label="Professionnel" 
+                    spacing={spacing}
+                    typography={typography}
+                    iconSize={iconSizes.xs}
+                  />
+                  <Badge 
+                    icon="cellphone" 
+                    label="Mobile" 
+                    spacing={spacing}
+                    typography={typography}
+                    iconSize={iconSizes.xs}
+                  />
+                </View>
               </View>
             </View>
-          </View>
+          )}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -309,19 +486,42 @@ function DemoBtn({
   icon: Icon,
   label,
   onPress,
+  spacing,
+  borderRadius,
+  typography,
+  iconSize,
 }: {
   icon: any;
   label: string;
   onPress: () => void;
+  spacing: any;
+  borderRadius: any;
+  typography: any;
+  iconSize: number;
 }) {
   return (
     <TouchableOpacity
-      style={styles.demoBtn}
+      style={[
+        styles.demoBtn,
+        {
+          borderColor: COLORS.BORDER,
+          borderRadius: borderRadius.md,
+          paddingVertical: spacing.sm,
+          gap: spacing.xs,
+          backgroundColor: COLORS.BG_LIGHT,
+        }
+      ]}
       onPress={onPress}
       activeOpacity={0.85}
     >
-      <Icon size={18} color={COLORS.PRIMARY} />
-      <Text style={styles.demoBtnLabel}>{label}</Text>
+      <Icon size={iconSize} color={COLORS.PRIMARY} />
+      <Text style={[
+        styles.demoBtnLabel,
+        { 
+          fontSize: typography.caption,
+          color: COLORS.TEXT,
+        }
+      ]}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -329,18 +529,37 @@ function DemoBtn({
 function Badge({
   icon: Icon,
   label,
+  spacing,
+  typography,
+  iconSize,
 }: {
   icon: any;
   label: string;
+  spacing: any;
+  typography: any;
+  iconSize: number;
 }) {
   return (
-    <View style={styles.badge}>
+    <View style={[
+      styles.badge,
+      {
+        gap: spacing.xs,
+        paddingHorizontal: spacing.sm,
+        paddingVertical: spacing.xs,
+      }
+    ]}>
       {typeof Icon === "string" ? (
-        <Text style={{ color: "white", fontSize: 10 }}>📱</Text> // Fallback simplified
+        <Text style={{ fontSize: iconSize }}>📱</Text>
       ) : (
-        <Icon size={14} color={COLORS.CARD} />
+        <Icon size={iconSize} color={COLORS.WHITE} />
       )}
-      <Text style={styles.badgeText}>{label}</Text>
+      <Text style={[
+        styles.badgeText,
+        { 
+          color: COLORS.WHITE,
+          fontSize: typography.caption,
+        }
+      ]}>{label}</Text>
     </View>
   );
 }
@@ -348,7 +567,6 @@ function Badge({
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: COLORS.BG,
   },
   page: {
     flexGrow: 1,
@@ -357,7 +575,6 @@ const styles = StyleSheet.create({
   },
   shell: {
     backgroundColor: COLORS.CARD,
-    borderRadius: 26,
     overflow: "hidden",
     shadowColor: "#000",
     shadowOpacity: 0.14,
@@ -367,148 +584,83 @@ const styles = StyleSheet.create({
   },
   formPane: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingVertical: 24,
-  },
-  formPaneTablet: {
-    paddingHorizontal: 30,
-    paddingVertical: 34,
   },
   logoRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 14,
   },
   logoCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.PRIMARY_LIGHT,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 10,
   },
   logoCross: {
-    color: COLORS.PRIMARY,
     fontWeight: "700",
-    fontSize: 16,
   },
   logoText: {
-    color: COLORS.PRIMARY,
     fontWeight: "700",
-    fontSize: 15,
   },
   title: {
-    color: COLORS.TEXT,
-    fontSize: 30,
     fontWeight: "700",
   },
   subtitle: {
-    color: COLORS.MUTED,
-    fontSize: 13,
-    marginTop: 4,
+    lineHeight: 18,
   },
   form: {
-    marginTop: 20,
-    gap: 14,
+    width: '100%',
   },
   label: {
-    color: COLORS.TEXT,
     fontWeight: "600",
-    marginBottom: 6,
-    fontSize: 13,
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.BORDER,
-    backgroundColor: "#FBFDFE",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: COLORS.TEXT,
-    fontSize: 14,
   },
   passwordHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 6,
   },
   forgot: {
-    fontSize: 12,
-    color: COLORS.PRIMARY,
     fontWeight: "600",
   },
   submitButton: {
-    marginTop: 4,
-    backgroundColor: COLORS.PRIMARY,
-    borderRadius: 14,
-    paddingVertical: 13,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
   },
   submitText: {
-    color: COLORS.CARD,
     fontWeight: "700",
-    fontSize: 15,
   },
   registerPrompt: {
-    marginTop: 16,
-    fontSize: 13,
-    color: COLORS.MUTED,
     textAlign: "center",
   },
   registerLink: {
-    color: COLORS.PRIMARY,
     fontWeight: "700",
   },
   demoCard: {
-    marginTop: 16,
     borderWidth: 1,
-    borderColor: COLORS.BORDER,
     borderStyle: "dashed",
-    borderRadius: 16,
-    padding: 12,
   },
   demoTitle: {
-    color: COLORS.MUTED,
     fontWeight: "700",
-    fontSize: 10,
     letterSpacing: 1,
-    marginBottom: 10,
   },
   demoGrid: {
     flexDirection: "row",
-    gap: 8,
   },
   demoBtn: {
     flex: 1,
     borderWidth: 1,
-    borderColor: COLORS.BORDER,
-    borderRadius: 12,
-    paddingVertical: 10,
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
-    backgroundColor: "#FAFCFD",
   },
   demoBtnLabel: {
-    fontSize: 11,
     fontWeight: "600",
-    color: COLORS.TEXT,
   },
   illustrationPane: {
     flex: 1,
-    backgroundColor: COLORS.PRIMARY_DARK,
     minHeight: 360,
     justifyContent: "center",
     alignItems: "center",
-    padding: 24,
-  },
-  illustrationMobile: {
-    display: "none", // On masque l'illustration sur mobile pour gagner de la place, comme suggéré par le code web (hidden lg:flex)
   },
   dotPattern: {
     ...StyleSheet.absoluteFillObject,
@@ -520,7 +672,6 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   svgWrap: {
-    marginBottom: 20,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -543,38 +694,27 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.1)",
   },
   heroTitle: {
-    color: COLORS.CARD,
     fontWeight: "700",
-    fontSize: 28,
     textAlign: "center",
   },
   heroText: {
     color: "rgba(255,255,255,0.88)",
-    marginTop: 8,
     textAlign: "center",
     maxWidth: 320,
     lineHeight: 20,
-    fontSize: 13,
   },
   badgesRow: {
-    marginTop: 18,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 8,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
     backgroundColor: "rgba(255,255,255,0.2)",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
     borderRadius: 999,
   },
   badgeText: {
-    color: COLORS.CARD,
-    fontSize: 11,
     fontWeight: "600",
   },
 });

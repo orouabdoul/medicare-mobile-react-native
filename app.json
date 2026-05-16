@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "MediCare BJ a besoin d'accéder à votre caméra pour scanner les QR codes des patients et faciliter l'accès rapide aux dossiers médicaux."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +23,10 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.medicareapp"
+      "package": "com.anonymous.medicareapp",
+      "permissions": [
+        "CAMERA"
+      ]
     },
     "web": {
       "output": "static",
@@ -40,7 +46,13 @@
           }
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "MediCare BJ a besoin d'accéder à votre caméra pour scanner les QR codes des patients."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
