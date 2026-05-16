@@ -53,7 +53,7 @@ const SplashScreen = () => {
     ).start();
 
     const timer = setTimeout(() => {
-      router.replace("/auth/landing");
+      router.replace("/auth/login_screen");
     }, 3000);
 
     return () => clearTimeout(timer);

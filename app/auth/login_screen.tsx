@@ -1,23 +1,21 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRouter } from "expo-router";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { useResponsiveLayout } from "../../hooks/use-responsive-layout";
-
-type Role = "patient" | "medecin";
+import { ArrowRight, Stethoscope, ShieldCheck, User } from "lucide-react-native";
 
 const COLORS = {
   PRIMARY: "#1A6B8A",
@@ -40,11 +38,6 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("patient@demo");
   const [password, setPassword] = useState(DEMO_PASSWORD);
 
-  const destination = useMemo(() => {
-    if (email.toLowerCase().includes("medecin")) return "/medecin" as const;
-    return "/patient" as const;
-  }, [email]);
-
   const submit = () => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPassword = password.trim();
@@ -54,16 +47,23 @@ export default function LoginScreen() {
       return;
     }
 
+    // Simulation de connexion (logique adaptée du snippet web)
+    // En production, on utiliserait useAuth() et login(email, password)
     if (cleanPassword !== DEMO_PASSWORD) {
       Alert.alert("Connexion impossible", "Mot de passe invalide.");
       return;
     }
 
     Alert.alert("Connexion réussie", "Bienvenue sur MediCare BJ.");
-    router.replace(destination as any);
+
+    const dest = cleanEmail.includes("medecin") ? "/medecin"
+      : cleanEmail.includes("admin") ? "/admin"
+      : "/patient";
+
+    router.replace(dest as any);
   };
 
-  const fillDemo = (role: Role) => {
+  const fillDemo = (role: "patient" | "medecin" | "admin") => {
     setEmail(`${role}@demo`);
     setPassword(DEMO_PASSWORD);
   };
@@ -92,6 +92,7 @@ export default function LoginScreen() {
             },
           ]}
         >
+          {/* Colonne Formulaire */}
           <View style={[styles.formPane, isTablet && styles.formPaneTablet]}>
             <View style={styles.logoRow}>
               <View style={styles.logoCircle}>
@@ -102,7 +103,7 @@ export default function LoginScreen() {
 
             <Text style={styles.title}>Bienvenue</Text>
             <Text style={styles.subtitle}>
-              Connectez-vous a votre carnet de soins.
+              Connectez-vous à votre carnet de soins.
             </Text>
 
             <View style={styles.form}>
@@ -123,7 +124,7 @@ export default function LoginScreen() {
                 <View style={styles.passwordHeader}>
                   <Text style={styles.label}>Mot de passe</Text>
                   <Pressable>
-                    <Text style={styles.forgot}>Oublie ?</Text>
+                    <Text style={styles.forgot}>Oublié ?</Text>
                   </Pressable>
                 </View>
                 <TextInput
@@ -140,11 +141,7 @@ export default function LoginScreen() {
                 onPress={submit}
               >
                 <Text style={styles.submitText}>Se connecter</Text>
-                <MaterialCommunityIcons
-                  name="arrow-right"
-                  color={COLORS.CARD}
-                  size={18}
-                />
+                <ArrowRight color={COLORS.CARD} size={18} />
               </TouchableOpacity>
             </View>
 
@@ -154,31 +151,34 @@ export default function LoginScreen() {
                 style={styles.registerLink}
                 onPress={() => router.push("/auth/register_screen")}
               >
-                S&#39;inscrire
+                S'inscrire
               </Text>
             </Text>
 
             <View style={styles.demoCard}>
-              <Text style={styles.demoTitle}>COMPTES DEMO</Text>
+              <Text style={styles.demoTitle}>COMPTES</Text>
 
               <View style={styles.demoGrid}>
                 <DemoBtn
-                  icon="account-outline"
+                  icon={User}
                   label="Patient"
                   onPress={() => fillDemo("patient")}
                 />
                 <DemoBtn
-                  icon="stethoscope"
-                  label="Medecin"
+                  icon={Stethoscope}
+                  label="Médecin"
                   onPress={() => fillDemo("medecin")}
                 />
-                {/* Admin demo removed */}
+                <DemoBtn
+                  icon={ShieldCheck}
+                  label="Admin"
+                  onPress={() => fillDemo("admin")}
+                />
               </View>
-
-              <Text style={styles.demoHint}>Mot de passe : demo</Text>
             </View>
           </View>
 
+          {/* Colonne Illustration (Masquée sur petit mobile si pas tablette) */}
           <View
             style={[
               styles.illustrationPane,
@@ -286,15 +286,15 @@ export default function LoginScreen() {
                 </Svg>
               </View>
 
-              <Text style={styles.heroTitle}>Votre sante, simplifiee.</Text>
+              <Text style={styles.heroTitle}>Votre santé, simplifiée.</Text>
               <Text style={styles.heroText}>
-                Un dossier medical securise, accessible partout, partage en un
+                Un dossier médical sécurisé, accessible partout, partagé en un
                 scan.
               </Text>
 
               <View style={styles.badgesRow}>
-                <Badge icon="shield-check-outline" label="Securise" />
-                <Badge icon="stethoscope" label="Professionnel" />
+                <Badge icon={ShieldCheck} label="Sécurisé" />
+                <Badge icon={Stethoscope} label="Professionnel" />
                 <Badge icon="cellphone" label="Mobile" />
               </View>
             </View>
@@ -306,11 +306,11 @@ export default function LoginScreen() {
 }
 
 function DemoBtn({
-  icon,
+  icon: Icon,
   label,
   onPress,
 }: {
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+  icon: any;
   label: string;
   onPress: () => void;
 }) {
@@ -320,22 +320,26 @@ function DemoBtn({
       onPress={onPress}
       activeOpacity={0.85}
     >
-      <MaterialCommunityIcons name={icon} size={18} color={COLORS.PRIMARY} />
+      <Icon size={18} color={COLORS.PRIMARY} />
       <Text style={styles.demoBtnLabel}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 function Badge({
-  icon,
+  icon: Icon,
   label,
 }: {
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+  icon: any;
   label: string;
 }) {
   return (
     <View style={styles.badge}>
-      <MaterialCommunityIcons name={icon} size={14} color={COLORS.CARD} />
+      {typeof Icon === "string" ? (
+        <Text style={{ color: "white", fontSize: 10 }}>📱</Text> // Fallback simplified
+      ) : (
+        <Icon size={14} color={COLORS.CARD} />
+      )}
       <Text style={styles.badgeText}>{label}</Text>
     </View>
   );
@@ -495,11 +499,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: COLORS.TEXT,
   },
-  demoHint: {
-    marginTop: 8,
-    color: COLORS.MUTED,
-    fontSize: 11,
-  },
   illustrationPane: {
     flex: 1,
     backgroundColor: COLORS.PRIMARY_DARK,
@@ -509,7 +508,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   illustrationMobile: {
-    minHeight: 320,
+    display: "none", // On masque l'illustration sur mobile pour gagner de la place, comme suggéré par le code web (hidden lg:flex)
   },
   dotPattern: {
     ...StyleSheet.absoluteFillObject,
