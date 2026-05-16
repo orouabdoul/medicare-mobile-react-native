@@ -10,6 +10,13 @@ export default function PatientLayout() {
           headerShown: false,
         }}
       />
+      <Stack.Screen
+        name="chat/[id]"
+        options={{
+          headerShown: false,
+          presentation: 'card'
+        }}
+      />
     </Stack>
   );
 }
